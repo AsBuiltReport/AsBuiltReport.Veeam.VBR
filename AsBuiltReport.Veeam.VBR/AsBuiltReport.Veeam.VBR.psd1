@@ -63,7 +63,7 @@
         }
         @{
             ModuleName = 'AsBuiltReport.Diagram';
-            ModuleVersion = '1.0.14'
+            ModuleVersion = '1.0.13'
         }
     )
 

@@ -76,6 +76,7 @@
     ExportDiagramsEnabled = Opción ExportDiagrams habilitada: Exportando diagramas:
     Collecting = - Recopilando información de Veeam Backup & Replication...
     RunAsAdministrator = Por favor corre el reporte en una consola de PWSH con privilegios de Administrador 'Run As Administrator'.
+    UnsupportedVersionErrorMessage = La versión actual de Veeam Backup & Replication ({0}) no es compatible. Por favor use una versión anterior a 13.2.
 '@
 
     GetAbrVbrHistorySetting = ConvertFrom-StringData @'

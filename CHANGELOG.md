@@ -7,13 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Veeam, its employees or any of its affiliates.
 
-## [1.0.9] - Unreleased
+## [1.0.9] - 2026-12-04
+
+### :toolbox: Added
+
+- Add German de-DE translation
 
 ### :arrows_clockwise: Changed
 
 - Update module version to `v1.0.9`
-- Update AsBuiltReport.Diagram module to `v1.0.14`
+- Update AsBuiltReport.Diagram module to `v1.0.13`
 - Update AsBuiltReport.Chart module to `v0.3.5`
+
+### :x: Removed
+
+- Prevent the report to run on Veeam Backup & Replication v13.2 due to incompatibility issues
 
 ## [1.0.8] - 2026-09-25
 
