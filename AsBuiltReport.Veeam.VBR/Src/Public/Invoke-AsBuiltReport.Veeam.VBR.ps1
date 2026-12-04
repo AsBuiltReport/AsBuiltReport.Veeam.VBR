@@ -5,7 +5,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
     .DESCRIPTION
         Documents the configuration of Veeam VBR in Word/HTML/Text formats using PScribo.
     .NOTES
-        Version:        1.0.4
+        Version:        1.0.9
         Author:         AsBuiltReport Organization
         Twitter:        @asbuiltreport
         Github:         asbuiltreport
@@ -44,6 +44,9 @@ function Invoke-AsBuiltReport.Veeam.VBR {
 
     Get-AbrVbrRequiredModule -Name 'Veeam.Backup.PowerShell' -Version '1.0'
 
+    if ($VbrVersion -ge 13.2) {
+        throw "$($reportTranslate.InvokeAsBuiltReportVeeamVBR.UnsupportedVersionErrorMessage -f $VbrVersion.ToString())"
+    }
 
     # Import Report Configuration
     $script:Report = $ReportConfig.Report

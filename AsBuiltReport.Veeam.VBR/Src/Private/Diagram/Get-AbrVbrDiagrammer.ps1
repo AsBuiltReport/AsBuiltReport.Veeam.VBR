@@ -304,7 +304,7 @@ function Get-AbrVbrDiagrammer {
 
             if ($Options.EnableDiagramDebug) {
                 $DiagramParams.Add('DraftMode', $True)
-                $DiagramParams.Add('EnableErrorDebug', $True)
+                # $DiagramParams.Add('EnableErrorDebug', $True)
             }
 
             if ($Options.EnableDiagramSignature) {
