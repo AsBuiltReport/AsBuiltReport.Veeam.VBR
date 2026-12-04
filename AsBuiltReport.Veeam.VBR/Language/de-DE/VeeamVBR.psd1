@@ -76,6 +76,7 @@
     ExportDiagramsEnabled = ExportDiagrams option enabled: Exporting diagrams:
     Collecting = - Informationen zu Veeam Backup & Replication werden erfasst...
     RunAsAdministrator = Führen Sie den Bericht mit Administratorrechten aus.
+    UnsupportedVersionErrorMessage = Die aktuelle Version von Veeam Backup & Replication ({0}) wird nicht unterstützt. Bitte verwenden Sie eine Version vor 13.2.
 '@
 
     GetAbrVbrHistorySetting = ConvertFrom-StringData @'
