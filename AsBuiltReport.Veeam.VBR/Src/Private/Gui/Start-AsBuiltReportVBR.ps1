@@ -17,7 +17,7 @@ function Start-AsBuiltReportVBR {
     .NOTES
         Requirements:
             PowerShell 7.4+                       — to run this script
-            GliderUI 0.5.0+  (auto-installed on first run) — Install-PSResource -Name GliderUI -Version 0.5.0 -Scope CurrentUser -TrustRepository
+            GliderUI 0.7.0+  (auto-installed on first run) — Install-PSResource -Name GliderUI -Version 0.7.0 -Scope CurrentUser -TrustRepository
             AsBuiltReport.Core                    — Install-PSResource -Name AsBuiltReport.Core
             AsBuiltReport.Veeam.VBR               — Install-PSResource -Name AsBuiltReport.Veeam.VBR
             Veeam B&R console / PS module         — must be installed on this machine
@@ -34,24 +34,45 @@ function Start-AsBuiltReportVBR {
     }
 
     # ── Bootstrap GliderUI ──────────────────────────────────────────────────────
-    $requiredGliderUIVersion = [version]'0.5.0'
+    $minimumGliderUIVersion = [version]'0.7.0'
 
-    if (-not (Get-Module -ListAvailable -Name GliderUI)) {
-        Write-Host 'GliderUI not found — installing from PSGallery…' -ForegroundColor Cyan
-        Install-PSResource -Name GliderUI -Version $requiredGliderUIVersion -Scope CurrentUser -TrustRepository
+    $gliderMod = Get-Module -ListAvailable -Name GliderUI |
+    Sort-Object Version -Descending |
+    Select-Object -First 1
+
+    if ($null -eq $gliderMod -or $gliderMod.Version -lt $minimumGliderUIVersion) {
+        try {
+            Write-Host 'GliderUI not found or out of date — installing from PSGallery…' -ForegroundColor Cyan
+            Install-PSResource -Name GliderUI -Scope CurrentUser -TrustRepository
+        } catch {
+            throw ("Failed to install GliderUI v{0} or later from PSGallery: {1}`nPlease install it manually with: Install-PSResource -Name GliderUI -MinimumVersion {0} -Scope CurrentUser -TrustRepository" -f $minimumGliderUIVersion, $_)
+        }
+
+        Import-Module GliderUI -Force -ErrorAction Stop
+
+        try {
+            Write-Host 'Installing GLIServer…' -ForegroundColor Cyan
+            Install-GLIServer -UninstallOldVersions -Scope CurrentUser -TrustRepository -WarningAction SilentlyContinue -InformationAction SilentlyContinue
+        } catch {
+            Write-Error ('Failed to install GLIServer: {0}', $_.Exception.Message)
+        }
+
+        $gliderMod = Get-Module -ListAvailable -Name GliderUI |
+        Sort-Object Version -Descending |
+        Select-Object -First 1
     }
 
     $gliderMod = Get-Module -ListAvailable -Name GliderUI |
     Sort-Object Version -Descending |
     Select-Object -First 1
 
-    if ($null -eq $gliderMod -or $gliderMod.Version -lt $requiredGliderUIVersion) {
+    if ($null -eq $gliderMod -or $gliderMod.Version -lt $minimumGliderUIVersion) {
         $found = if ($null -eq $gliderMod) { 'not installed' } else { "v$($gliderMod.Version)" }
-        Write-Error ("GliderUI v{0} or later is required (found: {1}).`nInstall it with: Install-PSResource -Name GliderUI -Version {0} -Scope CurrentUser -TrustRepository`n. After installing, restart PowerShell console." -f $requiredGliderUIVersion, $found)
+        throw ("GliderUI v{0} or later is required (found: {1}).`nInstall it with: Install-PSResource -Name GliderUI -Version {0} -Scope CurrentUser -TrustRepository`n. After installing, restart PowerShell console." -f $minimumGliderUIVersion, $found)
         return
+    } else {
+        Import-Module GliderUI -Force -ErrorAction Stop
     }
-
-    Import-Module GliderUI -Force
 
     # Thread-safe store shared between the main runspace and the report runspace
     $syncHash = [Hashtable]::Synchronized(@{
