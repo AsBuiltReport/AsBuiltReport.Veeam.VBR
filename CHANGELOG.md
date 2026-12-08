@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ##### This project is community maintained and has no sponsorship from Veeam, its employees or any of its affiliates.
 
+## [1.0.10] - Unreleased
+
+### :arrows_clockwise: Changed
+
+- Update module version to `v1.0.10`
+- Improved the Start-AsBuiltReportVBR report generation section
+
+### :bug: Fixed
+
+- Fix [#293](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/293)
+- Fix Schedule section not generating the correct information when using the Start-AsBuiltReportVBR tool
+
 ## [1.0.9] - 2026-12-04
 
 ### :toolbox: Added
