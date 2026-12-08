@@ -958,6 +958,7 @@ function Start-AsBuiltReportVBR {
             if ($IsWindows) { [System.IO.Path]::Combine($env:USERPROFILE, 'Documents', 'AsBuiltReport') } else { [System.IO.Path]::Combine($env:HOME, 'AsBuiltReport') }
         }
     }
+    $syncHash.loadAbrFields = $loadAbrFields
 
     # Helper: build the config ordered hashtable from current field values
     $buildAbrConfig = {
@@ -1437,6 +1438,380 @@ function Start-AsBuiltReportVBR {
 
     # ── Task Scheduler Section ────────────────────────────────────────────────────
 
+    # Server connection controls specific to the Schedule page
+    $txtSchedServer = [TextBox]::new()
+    $txtSchedServer.Width = 175
+    $txtSchedServer.Watermark = 'Backup Server FQDN'
+    $txtSchedServer.Text = $txtServer.Text
+
+    $txtSchedPort = [TextBox]::new()
+    $txtSchedPort.Text = $txtPort.Text
+    $txtSchedPort.Width = 80
+    $txtSchedPort.Watermark = 'port'
+
+    $schedServerRow = [StackPanel]::new()
+    $schedServerRow.Orientation = 'Horizontal'
+    $schedServerRow.Spacing = 6
+    $schedServerRow.Children.Add($txtSchedServer)
+    $schedServerRow.Children.Add((New-InlineLabel 'Port'))
+    $schedServerRow.Children.Add($txtSchedPort)
+
+    $txtSchedUser = [TextBox]::new()
+    $txtSchedUser.Width = 200
+    $txtSchedUser.Watermark = 'username@domain'
+    $txtSchedUser.Text = $txtUser.Text
+
+    $txtSchedPass = [TextBox]::new()
+    $txtSchedPass.Width = 200
+    $txtSchedPass.Watermark = 'Password'
+    try { $txtSchedPass.PasswordChar = [char]'●' } catch { Out-Null }
+
+    # Shares the saved-connections JSON file with the Report and Export Diagrams pages.
+    $cboSchedSavedConn = [ComboBox]::new()
+    $cboSchedSavedConn.Width = 262
+
+    $refreshSchedSavedConnCombo = {
+        $cboSchedSavedConn.Items.Clear()
+        foreach ($c in (& $loadSavedConns)) {
+            $cboSchedSavedConn.Items.Add("$($c.Server):$($c.Port) ($($c.Username))") | Out-Null
+        }
+    }.GetNewClosure()
+    & $refreshSchedSavedConnCombo
+
+    $cboSchedSavedConn.AddSelectionChanged({
+            $idx = $cboSchedSavedConn.SelectedIndex
+            if ($idx -lt 0) { return }
+            $conns = & $loadSavedConns
+            if ($idx -ge $conns.Count) { return }
+            $sel = $conns[$idx]
+            $txtSchedServer.Text = $sel.Server
+            $txtSchedPort.Text = [string]$sel.Port
+            $txtSchedUser.Text = $sel.Username
+            $txtSchedPass.Text = ''
+        })
+
+    $btnSchedSaveConn = [Button]::new()
+    $btnSchedSaveConn.Content = '💾 Save Connection'
+    $btnSchedSaveConn.AddClick({
+            $srv = $txtSchedServer.Text.Trim()
+            $prt = if ($txtSchedPort.Text -match '^\d+$') { [int]$txtSchedPort.Text } else { 443 }
+            $usr = $txtSchedUser.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($srv) -or [string]::IsNullOrWhiteSpace($usr)) {
+                $syncHash.lblConfigStatus.Text = '⚠ Enter Server and Username before saving a connection.'
+                return
+            }
+            $conns = [System.Collections.ArrayList]@()
+            foreach ($c in (& $loadSavedConns)) { $conns.Add($c) | Out-Null }
+            $dup = $conns | Where-Object { $_.Server -eq $srv -and $_.Port -eq $prt -and $_.Username -eq $usr }
+            if (-not $dup) {
+                $conns.Add([PSCustomObject]@{ Server = $srv; Port = $prt; Username = $usr }) | Out-Null
+                & $saveSavedConns -Connections @($conns)
+                & $refreshSavedConnCombo
+                $syncHash.lblConfigStatus.Text = "✅ Connection saved: $srv ($usr)"
+            } else {
+                $syncHash.lblConfigStatus.Text = "ℹ Connection already exists: $srv ($usr)"
+            }
+        })
+
+    $btnSchedDeleteConn = [Button]::new()
+    $btnSchedDeleteConn.Content = '🗑 Delete'
+    $btnSchedDeleteConn.AddClick({
+            $idx = $cboSchedSavedConn.SelectedIndex
+            if ($idx -lt 0) {
+                $syncHash.lblConfigStatus.Text = '⚠ Select a saved connection to delete.'
+                return
+            }
+            $conns = [System.Collections.ArrayList]@()
+            foreach ($c in (& $loadSavedConns)) { $conns.Add($c) | Out-Null }
+            if ($idx -ge $conns.Count) { return }
+            $removed = $conns[$idx]
+            $conns.RemoveAt($idx)
+            & $saveSavedConns -Connections @($conns)
+            $cboSchedSavedConn.SelectedIndex = -1
+            & $refreshSavedConnCombo
+            $syncHash.lblConfigStatus.Text = "🗑 Deleted: $($removed.Server) ($($removed.Username))"
+        })
+
+    $schedSavedConnActionsRow = [StackPanel]::new()
+    $schedSavedConnActionsRow.Orientation = 'Horizontal'
+    $schedSavedConnActionsRow.Spacing = 6
+    $schedSavedConnActionsRow.Children.Add($btnSchedSaveConn)
+    $schedSavedConnActionsRow.Children.Add($btnSchedDeleteConn)
+
+    # Config management controls specific to the Schedule page
+    $txtSchedConfigPath = [TextBox]::new()
+    $txtSchedConfigPath.Width = 298
+    $txtSchedConfigPath.Watermark = 'Path to Veeam.VBR .json config'
+    $txtSchedConfigPath.Text = $txtConfigPath.Text
+
+    $btnBrowseSchedConfig = [Button]::new()
+    $btnBrowseSchedConfig.Content = 'Browse…'
+    $btnBrowseSchedConfig.AddClick({
+            try {
+                $btnBrowseSchedConfig.IsEnabled = $false
+                $sp = [Window]::GetTopLevel($btnBrowseSchedConfig).StorageProvider
+                if ($null -eq $sp) { return }
+                $opts = [FilePickerOpenOptions]::new()
+                $opts.Title = 'Select Veeam.VBR JSON File'
+                $opts.AllowMultiple = $false
+                $picked = $sp.OpenFilePickerAsync($opts).WaitForCompleted()
+                if ($picked -and $picked.Count -gt 0) {
+                    $txtSchedConfigPath.Text = $picked[0].Path.LocalPath
+                    $txtConfigPath.Text = $picked[0].Path.LocalPath
+                }
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Browse error: $_"
+            } finally {
+                $btnBrowseSchedConfig.IsEnabled = $true
+            }
+        })
+
+    $schedConfigPathRow = [StackPanel]::new()
+    $schedConfigPathRow.Orientation = 'Horizontal'
+    $schedConfigPathRow.Spacing = 8
+    $schedConfigPathRow.Children.Add($txtSchedConfigPath)
+    $schedConfigPathRow.Children.Add($btnBrowseSchedConfig)
+
+    $txtSchedAbrConfigPath = [TextBox]::new()
+    $txtSchedAbrConfigPath.Width = 298
+    $txtSchedAbrConfigPath.Watermark = 'Required: existing AsBuiltReport.json'
+    $txtSchedAbrConfigPath.Text = $txtAbrConfigPath.Text
+
+    $btnBrowseSchedAbrConfig = [Button]::new()
+    $btnBrowseSchedAbrConfig.Content = 'Browse…'
+    $btnBrowseSchedAbrConfig.AddClick({
+            try {
+                $btnBrowseSchedAbrConfig.IsEnabled = $false
+                $sp = [Window]::GetTopLevel($btnBrowseSchedAbrConfig).StorageProvider
+                if ($null -eq $sp) { return }
+                $opts = [FilePickerOpenOptions]::new()
+                $opts.Title = 'Select AsBuiltReport.json'
+                $opts.AllowMultiple = $false
+                $picked = $sp.OpenFilePickerAsync($opts).WaitForCompleted()
+                if ($picked -and $picked.Count -gt 0) {
+                    $txtSchedAbrConfigPath.Text = $picked[0].Path.LocalPath
+                    $txtAbrConfigPath.Text = $picked[0].Path.LocalPath
+                }
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Browse error: $_"
+            } finally {
+                $btnBrowseSchedAbrConfig.IsEnabled = $true
+            }
+        })
+
+    $schedAbrConfigPathRow = [StackPanel]::new()
+    $schedAbrConfigPathRow.Orientation = 'Horizontal'
+    $schedAbrConfigPathRow.Spacing = 8
+    $schedAbrConfigPathRow.Children.Add($txtSchedAbrConfigPath)
+    $schedAbrConfigPathRow.Children.Add($btnBrowseSchedAbrConfig)
+
+    $btnLoadSchedConfig = [Button]::new()
+    $btnLoadSchedConfig.Content = '📂 Load VBR Config'
+    $btnLoadSchedConfig.AddClick({
+            $srcPath = $txtSchedConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($srcPath) -or -not (Test-Path $srcPath)) {
+                $syncHash.lblConfigStatus.Text = '⚠ VBR config file not found.'
+                return
+            }
+            try {
+                $json = Get-Content -Path $srcPath -Raw -Encoding UTF8 | ConvertFrom-Json
+                $txtConfigPath.Text = $srcPath
+                if ($json.Report.Name) { $txtReportName.Text = $json.Report.Name }
+                if ($json.Report.Language) {
+                    for ($i = 0; $i -lt $cboLang.Items.Count; $i++) {
+                        if ([string]$cboLang.Items[$i] -eq [string]$json.Report.Language) { $cboLang.SelectedIndex = $i; break }
+                    }
+                }
+                if ($null -ne $json.Options.BackupServerPort) { $txtPort.Text = [string]$json.Options.BackupServerPort }
+                if ($json.Options.ReportStyle) {
+                    for ($i = 0; $i -lt $cboStyle.Items.Count; $i++) {
+                        if ([string]$cboStyle.Items[$i] -eq [string]$json.Options.ReportStyle) { $cboStyle.SelectedIndex = $i; break }
+                    }
+                }
+                if ($json.Options.DiagramTheme) {
+                    for ($i = 0; $i -lt $cboDiagramTheme.Items.Count; $i++) {
+                        if ([string]$cboDiagramTheme.Items[$i] -eq [string]$json.Options.DiagramTheme) { $cboDiagramTheme.SelectedIndex = $i; break }
+                    }
+                }
+                if ($null -ne $json.Options.DiagramColumnSize) { $txtColSize.Text = [string]$json.Options.DiagramColumnSize }
+                if ($null -ne $json.Options.EnableDiagrams) { $swDiagrams.IsChecked = [bool]$json.Options.EnableDiagrams }
+                if ($null -ne $json.Options.ExportDiagrams) { $swExportDia.IsChecked = [bool]$json.Options.ExportDiagrams }
+                if ($null -ne $json.Options.EnableHardwareInventory) { $swHWInv.IsChecked = [bool]$json.Options.EnableHardwareInventory }
+                if ($null -ne $json.Options.NewIcons) { $swNewIcons.IsChecked = [bool]$json.Options.NewIcons }
+                if ($null -ne $json.InfoLevel) {
+                    $levelMap = [ordered]@{
+                        Infrastructure = $json.InfoLevel.Infrastructure.BackupServer
+                        Tape = $json.InfoLevel.Tape.Library
+                        Inventory = $json.InfoLevel.Inventory.VI
+                        Storage = $json.InfoLevel.Storage.ONTAP
+                        Replication = $json.InfoLevel.Replication.Replica
+                        CloudConnect = $json.InfoLevel.CloudConnect.Tenants
+                        Jobs = $json.InfoLevel.Jobs.Backup
+                    }
+                    $comboMap = [ordered]@{
+                        Infrastructure = $cboLvlInfrastructure
+                        Tape = $cboLvlTape
+                        Inventory = $cboLvlInventory
+                        Storage = $cboLvlStorage
+                        Replication = $cboLvlReplication
+                        CloudConnect = $cboLvlCloudConnect
+                        Jobs = $cboLvlJobs
+                    }
+                    foreach ($key in $levelMap.Keys) {
+                        if ($null -ne $levelMap[$key]) {
+                            $idx = [Math]::Max(0, [Math]::Min(3, [int]$levelMap[$key]))
+                            $comboMap[$key].SelectedIndex = $idx
+                        }
+                    }
+                }
+                if ($null -ne $json.HealthCheck) {
+                    $healthEnabled = $false
+                    foreach ($category in $json.HealthCheck.PSObject.Properties) {
+                        foreach ($setting in $category.Value.PSObject.Properties) {
+                            if ($setting.Value -eq $true) { $healthEnabled = $true; break }
+                        }
+                        if ($healthEnabled) { break }
+                    }
+                    $swHealthChk.IsChecked = $healthEnabled
+                }
+                $syncHash.lblConfigStatus.Text = "✅ VBR config loaded: $(Split-Path $srcPath -Leaf)"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Load failed: $_"
+            }
+        })
+
+    $btnSaveSchedConfig = [Button]::new()
+    $btnSaveSchedConfig.Content = '💾 Save VBR Config'
+    $btnSaveSchedConfig.AddClick({
+            $destPath = $txtSchedConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($destPath)) {
+                $syncHash.lblConfigStatus.Text = '⚠ Set a VBR config destination first.'
+                return
+            }
+            try {
+                function Get-SchedLevelVal ($cbo) { [int]([string]$cbo.SelectedItem).Substring(0, 1) }
+                $parent = Split-Path $destPath -Parent
+                if (-not [string]::IsNullOrEmpty($parent) -and -not (Test-Path $parent)) {
+                    New-Item -Path $parent -ItemType Directory -Force | Out-Null
+                }
+                $configObj = Build-VbrConfigObject `
+                    -ReportName ($txtReportName.Text.Trim()) `
+                    -Style ([string]$cboStyle.SelectedItem) `
+                    -Theme ([string]$cboDiagramTheme.SelectedItem) `
+                    -Lang ([string]$cboLang.SelectedItem) `
+                    -Port ([int]$txtSchedPort.Text) `
+                    -ColSize ([int]$txtColSize.Text) `
+                    -EnableDiagrams ([bool]$swDiagrams.IsChecked) `
+                    -ExportDiagrams ([bool]$swExportDia.IsChecked) `
+                    -HWInv ([bool]$swHWInv.IsChecked) `
+                    -NewIcons ([bool]$swNewIcons.IsChecked) `
+                    -HealthCheck ([bool]$swHealthChk.IsChecked) `
+                    -LvlInfrastructure (Get-SchedLevelVal $cboLvlInfrastructure) `
+                    -LvlTape (Get-SchedLevelVal $cboLvlTape) `
+                    -LvlInventory (Get-SchedLevelVal $cboLvlInventory) `
+                    -LvlStorage (Get-SchedLevelVal $cboLvlStorage) `
+                    -LvlReplication (Get-SchedLevelVal $cboLvlReplication) `
+                    -LvlCloudConnect (Get-SchedLevelVal $cboLvlCloudConnect) `
+                    -LvlJobs (Get-SchedLevelVal $cboLvlJobs)
+                $configObj | ConvertTo-Json -Depth 6 | Set-Content -Path $destPath -Encoding UTF8
+                $txtConfigPath.Text = $destPath
+                $syncHash.lblConfigStatus.Text = "✅ VBR config saved: $destPath"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Save failed: $_"
+            }
+        })
+
+    $btnOpenSchedConfig = [Button]::new()
+    $btnOpenSchedConfig.Content = '📝 Open VBR Config'
+    $btnOpenSchedConfig.AddClick({
+            $srcPath = $txtSchedConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($srcPath) -or -not (Test-Path $srcPath)) {
+                $syncHash.lblConfigStatus.Text = '⚠ VBR config file not found.'
+                return
+            }
+            try {
+                Start-Process -FilePath $srcPath
+                $syncHash.lblConfigStatus.Text = "📝 Opened: $(Split-Path $srcPath -Leaf)"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Could not open file: $_"
+            }
+        })
+
+    $btnLoadSchedAbrConfig = [Button]::new()
+    $btnLoadSchedAbrConfig.Content = '📂 Load ABR Config'
+    $btnLoadSchedAbrConfig.AddClick({
+            $src = $txtSchedAbrConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($src) -or -not (Test-Path $src)) {
+                $syncHash.lblConfigStatus.Text = '⚠ AsBuiltReport config file not found.'
+                return
+            }
+            try {
+                $j = Get-Content -Path $src -Raw | ConvertFrom-Json -AsHashtable
+                & $syncHash.loadAbrFields $j
+                $txtAbrConfigPath.Text = $src
+                $syncHash.lblConfigStatus.Text = "✅ ABR config loaded: $(Split-Path $src -Leaf)"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Load failed: $_"
+            }
+        })
+
+    $btnSaveSchedAbrConfig = [Button]::new()
+    $btnSaveSchedAbrConfig.Content = '💾 Save ABR Config'
+    $btnSaveSchedAbrConfig.AddClick({
+            $dest = $txtSchedAbrConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($dest)) {
+                $syncHash.lblConfigStatus.Text = '⚠ Set an AsBuiltReport config destination first.'
+                return
+            }
+            try {
+                $validationError = & $syncHash.validateAbrRequired
+                if ($null -ne $validationError) {
+                    $syncHash.lblConfigStatus.Text = $validationError
+                    return
+                }
+                $cfg = & $syncHash.buildAbrConfig
+                $destDir = Split-Path $dest -Parent
+                if (-not [string]::IsNullOrEmpty($destDir) -and -not (Test-Path $destDir)) {
+                    New-Item -Path $destDir -ItemType Directory -Force | Out-Null
+                }
+                $cfg | ConvertTo-Json -Depth 4 | Set-Content -Path $dest -Encoding UTF8
+                $txtAbrConfigPath.Text = $dest
+                $syncHash.lblConfigStatus.Text = "✅ ABR config saved: $dest"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Save failed: $_"
+            }
+        })
+
+    $btnOpenSchedAbrConfig = [Button]::new()
+    $btnOpenSchedAbrConfig.Content = '📝 Open ABR Config'
+    $btnOpenSchedAbrConfig.AddClick({
+            $src = $txtSchedAbrConfigPath.Text.Trim()
+            if ([string]::IsNullOrWhiteSpace($src) -or -not (Test-Path $src)) {
+                $syncHash.lblConfigStatus.Text = '⚠ AsBuiltReport config file not found.'
+                return
+            }
+            try {
+                Start-Process -FilePath $src
+                $syncHash.lblConfigStatus.Text = "📝 Opened: $(Split-Path $src -Leaf)"
+            } catch {
+                $syncHash.lblConfigStatus.Text = "❌ Could not open file: $_"
+            }
+        })
+
+    $schedVbrConfigActions = [StackPanel]::new()
+    $schedVbrConfigActions.Orientation = 'Horizontal'
+    $schedVbrConfigActions.Spacing = 6
+    $schedVbrConfigActions.Children.Add($btnLoadSchedConfig)
+    $schedVbrConfigActions.Children.Add($btnSaveSchedConfig)
+    $schedVbrConfigActions.Children.Add($btnOpenSchedConfig)
+
+    $schedAbrConfigActions = [StackPanel]::new()
+    $schedAbrConfigActions.Orientation = 'Horizontal'
+    $schedAbrConfigActions.Spacing = 6
+    $schedAbrConfigActions.Children.Add($btnLoadSchedAbrConfig)
+    $schedAbrConfigActions.Children.Add($btnSaveSchedAbrConfig)
+    $schedAbrConfigActions.Children.Add($btnOpenSchedAbrConfig)
+
     # Script path
     $txtSchedScriptPath = [TextBox]::new()
     $txtSchedScriptPath.Width = 298
@@ -1540,11 +1915,16 @@ function Start-AsBuiltReportVBR {
                     $syncHash.lblConfigStatus.Text = '⚠ Set a script path before exporting.'
                     return
                 }
+                $abrCfg = $txtSchedAbrConfigPath.Text.Trim()
+                if ([string]::IsNullOrWhiteSpace($abrCfg) -or -not (Test-Path -LiteralPath $abrCfg -PathType Leaf)) {
+                    $syncHash.lblConfigStatus.Text = '⚠ Select an existing AsBuiltReport.json before exporting the scheduled script.'
+                    return
+                }
 
-                $srv = $txtServer.Text.Trim()
-                $prt = if ($txtPort.Text -match '^\d+$') { [int]$txtPort.Text } else { 443 }
-                $usr = $txtUser.Text.Trim()
-                $pwds = $txtPass.Text
+                $srv = $txtSchedServer.Text.Trim()
+                $prt = if ($txtSchedPort.Text -match '^\d+$') { [int]$txtSchedPort.Text } else { 443 }
+                $usr = $txtSchedUser.Text.Trim()
+                $pwds = $txtSchedPass.Text
 
                 if ([string]::IsNullOrWhiteSpace($srv)) {
                     $syncHash.lblConfigStatus.Text = '⚠ VBR Server address is required.'
@@ -1570,8 +1950,9 @@ function Start-AsBuiltReportVBR {
 
                 # Collect current form values
                 $outPath = $txtOutput.Text.Trim()
-                $vbrCfg = $txtConfigPath.Text.Trim()
-                $abrCfg = $txtAbrConfigPath.Text.Trim()
+                $vbrCfg = $txtSchedConfigPath.Text.Trim()
+                $txtConfigPath.Text = $vbrCfg
+                $txtAbrConfigPath.Text = $abrCfg
 
                 $fmts = @()
                 if ($chkHTML.IsChecked -eq $true) { $fmts += "'Html'" }
@@ -1588,9 +1969,7 @@ function Start-AsBuiltReportVBR {
                 if (-not [string]::IsNullOrWhiteSpace($vbrCfg)) {
                     $optLines += "`n    ReportConfigFilePath  = '$vbrCfg'"
                 }
-                if (-not [string]::IsNullOrWhiteSpace($abrCfg)) {
-                    $optLines += "`n    AsBuiltConfigFilePath = '$abrCfg'"
-                }
+                $optLines += "`n    AsBuiltConfigFilePath = '$abrCfg'"
                 if ($addTs) { $optLines += "`n    Timestamp             = `$true" }
                 if ($sendEmail) { $optLines += "`n    SendEmail             = `$true" }
 
@@ -1665,8 +2044,13 @@ New-AsBuiltReport @params
                 $timeStr = $txtSchedTime.Text.Trim()
                 $highest = [bool]$swSchedHighest.IsChecked
 
-                if ([string]::IsNullOrWhiteSpace($scriptPath) -or -not (Test-Path $scriptPath)) {
-                    $syncHash.lblConfigStatus.Text = '⚠ Script not found — click "📜 Export Script" first.'
+                if ([string]::IsNullOrWhiteSpace($scriptPath) -or -not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
+                    $syncHash.lblConfigStatus.Text = '⚠ Scheduled script not found. Set a valid Script Path and click "📜 Export Script" before registering the task.'
+                    return
+                }
+                $abrCfg = $txtSchedAbrConfigPath.Text.Trim()
+                if ([string]::IsNullOrWhiteSpace($abrCfg) -or -not (Test-Path -LiteralPath $abrCfg -PathType Leaf)) {
+                    $syncHash.lblConfigStatus.Text = '⚠ Select an existing AsBuiltReport.json before registering the task, then export the scheduled script again.'
                     return
                 }
                 if ([string]::IsNullOrWhiteSpace($taskName)) {
@@ -1725,10 +2109,14 @@ New-AsBuiltReport @params
                 }
                 if ($highest) { $regParams['RunLevel'] = 'Highest' }
 
-                Register-ScheduledTask @regParams | Out-Null
+                Register-ScheduledTask @regParams -ErrorAction Stop | Out-Null
+                $registeredTask = Get-ScheduledTask -TaskName $taskName -ErrorAction Stop
+                if ($null -eq $registeredTask) {
+                    throw "Task Scheduler did not return the registered task '$taskName'."
+                }
                 $syncHash.lblConfigStatus.Text = "✅ Task '$taskName' registered — next run: $startTime ($freq)"
             } catch {
-                $syncHash.lblConfigStatus.Text = "❌ Task registration failed: $_"
+                $syncHash.lblConfigStatus.Text = "❌ Task registration failed: $($_.Exception.Message)"
             } finally {
                 $btnRegisterTask.IsEnabled = $true
             }
@@ -1746,6 +2134,17 @@ New-AsBuiltReport @params
     $schedInnerPanel = [StackPanel]::new()
     $schedInnerPanel.Spacing = 2
     $schedInnerPanel.Margin = '4,4,4,8'
+    $schedInnerPanel.Children.Add((New-SectionTitle '🔌 Server Connection'))
+    $schedInnerPanel.Children.Add((New-FormRow -Label 'Saved Connections' -Control $cboSchedSavedConn -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label 'VBR Server' -Control $schedServerRow -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label 'Username' -Control $txtSchedUser -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label 'Password' -Control (New-PasswordRow $txtSchedPass) -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label '' -Control $schedSavedConnActionsRow -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-SectionTitle '🗂️ Config Management'))
+    $schedInnerPanel.Children.Add((New-FormRow -Label 'Veeam VBR Config' -Control $schedConfigPathRow -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label '' -Control $schedVbrConfigActions -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label '* AsBuiltReport Config' -Control $schedAbrConfigPathRow -LabelWidth 165))
+    $schedInnerPanel.Children.Add((New-FormRow -Label '' -Control $schedAbrConfigActions -LabelWidth 165))
     $schedInnerPanel.Children.Add((New-SectionTitle '📜 Script'))
     $schedInnerPanel.Children.Add((New-FormRow -Label 'Script Path' -Control $schedScriptPathRow -LabelWidth 165))
     $schedInnerPanel.Children.Add((New-FormRow -Label 'Add Timestamp' -Control $swSchedTimestamp -LabelWidth 165))
@@ -1918,10 +2317,12 @@ New-AsBuiltReport @params
     $refreshSavedConnCombo = {
         $cboSavedConn.Items.Clear()
         $cboDiaSavedConn.Items.Clear()
+        $cboSchedSavedConn.Items.Clear()
         foreach ($c in (& $loadSavedConns)) {
             $label = "$($c.Server):$($c.Port) ($($c.Username))"
             $cboSavedConn.Items.Add($label) | Out-Null
             $cboDiaSavedConn.Items.Add($label) | Out-Null
+            $cboSchedSavedConn.Items.Add($label) | Out-Null
         }
     }.GetNewClosure()
 

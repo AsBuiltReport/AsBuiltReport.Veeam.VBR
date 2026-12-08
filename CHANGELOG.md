@@ -19,6 +19,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update AsBuiltReport.Diagram module to `v1.0.13`
 - Update AsBuiltReport.Chart module to `v0.3.5`
 
+### :bug: Fixed
+
+- Fix [#293](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/293)
+
 ### :x: Removed
 
 - Prevent the report to run on Veeam Backup & Replication v13.2 due to incompatibility issues
