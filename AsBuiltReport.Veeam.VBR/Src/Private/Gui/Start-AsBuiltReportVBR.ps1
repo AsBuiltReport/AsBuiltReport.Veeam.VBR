@@ -736,14 +736,13 @@ function Start-AsBuiltReportVBR {
             $sh.progressBar.IsVisible = $false; $sh.btnCancel.IsVisible = $false; $sh.IsBusy = $false; return
         }
 
-        # ── Resolve ReportConfigFilePath ──────────────────────────────────────────
-        # Use the saved config file from Config Management if it exists;
-        # otherwise build a temp config from the current UI control values.
+        # ── Save and reload ReportConfigFilePath ──────────────────────────────────
         $tempConfig = $null
-        if (-not [string]::IsNullOrWhiteSpace($configPath) -and (Test-Path $configPath)) {
-            $reportConfigFilePath = $configPath
-            Write-Logging "Using config file: $(Split-Path $configPath -Leaf)"
-        } else {
+        if ([string]::IsNullOrWhiteSpace($configPath)) {
+            Write-Logging 'Veeam VBR config file path is required.' 'ERROR'
+            $sh.progressBar.IsVisible = $false; $sh.btnCancel.IsVisible = $false; $sh.IsBusy = $false; return
+        }
+        try {
             function Get-Level ($cbo) { [int]([string]$cbo.SelectedItem).Substring(0, 1) }
 
             $configObj = Build-VbrConfigObject `
@@ -766,10 +765,17 @@ function Start-AsBuiltReportVBR {
                 -LvlCloudConnect (Get-Level $ui.LvlCloudConnect) `
                 -LvlJobs (Get-Level $ui.LvlJobs)
 
-            $tempConfig = [System.IO.Path]::Combine($env:TEMP, "VBR_cfg_$(New-Guid).json")
-            $configObj | ConvertTo-Json -Depth 6 | Set-Content -Path $tempConfig -Encoding UTF8
-            $reportConfigFilePath = $tempConfig
-            Write-Logging 'Using config built from UI controls.'
+            $configParent = Split-Path $configPath -Parent
+            if (-not [string]::IsNullOrEmpty($configParent) -and -not (Test-Path -LiteralPath $configParent)) {
+                New-Item -Path $configParent -ItemType Directory -Force -ErrorAction Stop | Out-Null
+            }
+            $configObj | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $configPath -Encoding UTF8 -ErrorAction Stop
+            $null = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+            $reportConfigFilePath = (Resolve-Path -LiteralPath $configPath -ErrorAction Stop).Path
+            Write-Logging "Saved and reloaded config file: $(Split-Path $reportConfigFilePath -Leaf)"
+        } catch {
+            Write-Logging "Failed to save or reload Veeam VBR config: $($_.Exception.Message)" 'ERROR'
+            $sh.progressBar.IsVisible = $false; $sh.btnCancel.IsVisible = $false; $sh.IsBusy = $false; return
         }
 
         # ── Invoke New-AsBuiltReport ──────────────────────────────────────────────
