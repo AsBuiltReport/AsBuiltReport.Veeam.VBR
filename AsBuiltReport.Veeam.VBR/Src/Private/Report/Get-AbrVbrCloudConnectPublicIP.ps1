@@ -28,20 +28,19 @@ function Get-AbrVbrCloudConnectPublicIP {
 
     process {
         if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-            if ((Get-VBRCloudGatewayPool).count -gt 0) {
+            if (($CloudGatewayPool).count -gt 0) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     try {
-                        $CloudObjects = Get-VBRCloudPublicIP
                         $OutObj = @()
-                        foreach ($CloudObject in $CloudObjects) {
+                        foreach ($CloudObject in $CloudPublicIP) {
                             try {
                                 $inObj = [ordered] @{
                                     $LocalizedData.IPAddress = $CloudObject.IpAddress
                                     $LocalizedData.AssignedTenant = switch ([string]::IsNullOrEmpty($CloudObject.TenantId)) {
                                         $true { $LocalizedData.NA }
-                                        $false { (Get-VBRCloudTenant -Id $CloudObject.TenantId).Name }
+                                        $false { ($CloudTenants | Where-Object { $_.Id -eq $CloudObject.TenantId }).Name }
                                         default { $LocalizedData.Unknown }
                                     }
                                 }

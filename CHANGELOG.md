@@ -11,13 +11,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### :arrows_clockwise: Changed
 
-- Update module version to `v1.0.10`
-- Improved the Start-AsBuiltReportVBR report generation section
+- Update the module version to `v1.0.10`
+- Improve report generation through the `Start-AsBuiltReportVBR` function
+- Refine the Schedule report section to provide more accurate output
+- Update AsBuiltReport.Diagram module to `v1.0.14`
+- Update AsBuiltReport.Chart module to `v0.3.6`
+- feat: Update report generation functions and improve performance
+  - Refactor Get-AbrVbr* to utilize cached cmdlets for efficiency.
+- Update ConvertTo-HashToYN and ConvertTo-TextYN for improved value handling.
+- Update README to reflect the need for maintainers and clarify project status.
+- Update CHANGELOG with version 1.0.10 and summarize changes.
 
 ### :bug: Fixed
 
-- Fix [#293](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/293)
-- Fix Schedule section not generating the correct information when using the Start-AsBuiltReportVBR tool
+- Resolve [#293](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/293)
+- Correct the Schedule section when reports are generated with `Start-AsBuiltReportVBR`
 
 ## [1.0.9] - 2026-12-04
 

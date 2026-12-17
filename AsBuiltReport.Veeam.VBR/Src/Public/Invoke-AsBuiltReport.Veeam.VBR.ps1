@@ -44,10 +44,6 @@ function Invoke-AsBuiltReport.Veeam.VBR {
 
     Get-AbrVbrRequiredModule -Name 'Veeam.Backup.PowerShell' -Version '1.0'
 
-    if ($VbrVersion -ge 13.2) {
-        throw "$($reportTranslate.InvokeAsBuiltReportVeeamVBR.UnsupportedVersionErrorMessage -f $VbrVersion.ToString())"
-    }
-
     # Import Report Configuration
     $script:Report = $ReportConfig.Report
     $script:InfoLevel = $ReportConfig.InfoLevel
@@ -87,20 +83,12 @@ function Invoke-AsBuiltReport.Veeam.VBR {
 
 
     # Set Custom styles for Veeam theme template
-    if ($Options.ReportStyle -eq 'Veeam') {
-        & "$PSScriptRoot\..\..\AsBuiltReport.Veeam.VBR.Style.ps1"
-        $Legend = {
-            Text "$($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendEnabled) \" -Color 81BC50 -Bold
-            Text " $($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendDisabled)" -Color dddf62 -Bold
-        }
-    } else {
-        # Set Custom styles for Default AsBuiltReport template
-        Style -Name 'ON' -Size 8 -BackgroundColor '4c7995' -Color 4c7995
-        Style -Name 'OFF' -Size 8 -BackgroundColor 'ADDBDB' -Color ADDBDB
-        $Legend = {
-            Text "$($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendEnabled) \" -Color 4c7995 -Bold
-            Text " $($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendDisabled)" -Color ADDBDB -Bold
-        }
+    # Set Custom styles for Default AsBuiltReport template
+    Style -Name 'ON' -Size 8 -BackgroundColor '4c7995' -Color 4c7995
+    Style -Name 'OFF' -Size 8 -BackgroundColor 'ADDBDB' -Color ADDBDB
+    $Legend = {
+        Text "$($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendEnabled) \" -Color 4c7995 -Bold
+        Text " $($reportTranslate.InvokeAsBuiltReportVeeamVBR.LegendDisabled)" -Color ADDBDB -Bold
     }
 
     # Used to set values to TitleCase where required
@@ -112,8 +100,9 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             throw ($reportTranslate.InvokeAsBuiltReportVeeamVBR.IPAddressError -f $System)
         }
         Get-AbrVbrServerConnection
-        $VeeamBackupServer = ((Get-VBRServerSession).Server).ToString().ToUpper().Split('.')[0]
-        $script:VbrLicenses = Get-VBRInstalledLicense
+        # Cache
+        Get-AbrVbrCacheObject
+        $VeeamBackupServer = (($VbrSession).Server).ToString().ToUpper().Split('.')[0]
 
         Section -Style Heading1 $($VeeamBackupServer) {
             Paragraph $reportTranslate.InvokeAsBuiltReportVeeamVBR.ServerOverviewParagraph
@@ -219,7 +208,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                            Tape Infrastructure Section                                      #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Tape.PSObject.Properties.Value -ne 0) {
-                if ((Get-VBRTapeServer).count -gt 0) {
+                if (($TapeServer).count -gt 0) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.TapeInfrastructure {
                         Paragraph $reportTranslate.InvokeAsBuiltReportVeeamVBR.TapeInfrastructureParagraph
                         BlankLine
@@ -245,7 +234,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
                             Get-AbrVbrNDMPInfo
                         }
 
-                        if ($Options.EnableDiagrams -and ((Get-VBRTapeServer).count -gt 0) -and ((Get-VBRTapeLibrary).count -gt 0)) {
+                        if ($Options.EnableDiagrams -and (($TapeServer).count -gt 0) -and (($TapeLibrary).count -gt 0)) {
                             try {
                                 try {
                                     $Graph = Get-AbrVbrDiagrammer -DiagramType 'Backup-to-Tape' -DiagramOutput base64
@@ -271,7 +260,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                                  Inventory Section                                          #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Inventory.PSObject.Properties.Value -ne 0) {
-                if ((Get-VBRServer).count -gt 0) {
+                if (($VbrManagedServers).count -gt 0) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.Inventory {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.InventoryParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -282,11 +271,6 @@ function Invoke-AsBuiltReport.Veeam.VBR {
                         }
                         Write-PScriboMessage ($reportTranslate.InvokeAsBuiltReportVeeamVBR.InfoLevelInventoryPHY -f $InfoLevel.Inventory.PHY)
                         if ($InfoLevel.Inventory.PHY -ge 1) {
-                            $InventObjs = try {
-                                Get-VBRProtectionGroup | Sort-Object -Property Name
-                            } catch {
-                                Write-PScriboMessage -IsWarning "Physical Infrastructure Summary Cmdlet Section: $($_.Exception.Message)"
-                            }
 
                             Get-AbrVbrPhysicalInfrastructure
 
@@ -329,7 +313,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                                  Storage Infrastructure Section                             #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Storage.PSObject.Properties.Value -ne 0) {
-                if ((Get-NetAppHost).count -gt 0) {
+                if ($OntapHosts.count -gt 0) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.StorageInfrastructure {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.StorageInfrastructureParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -349,7 +333,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                                   Replication Section                                       #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Replication.PSObject.Properties.Value -ne 0) {
-                if ((Get-VBRReplica).count -gt 0 -or ((Get-VBRFailoverPlan).count -gt 0)) {
+                if (($Replicas).count -gt 0 -or (($FailOverPlans).count -gt 0)) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.Replication {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.ReplicationParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -370,7 +354,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.CloudConnect.PSObject.Properties.Value -ne 0) {
                 if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' -and $_.Status -ne 'Expired' }) {
-                    if ((Get-VBRCloudGateway).count -gt 0 -or ((Get-VBRCloudTenant).count -gt 0)) {
+                    if ((($CloudGateway).count -gt 0) -or (($CloudTenants).count -gt 0)) {
                         Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.CloudConnect {
                             Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.CloudConnectParagraph -f $VeeamBackupServer)
                             BlankLine
@@ -431,7 +415,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                                  Backup Jobs Section                                        #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Jobs.PSObject.Properties.Value -ne 0) {
-                if (((Get-VBRJob -WarningAction SilentlyContinue).count -gt 0) -or ((Get-VBRTapeJob).count -gt 0) -or ((Get-VBRSureBackupJob).count -gt 0) -or ((Get-Command 'Get-VBRCDPPolicy' -ErrorAction SilentlyContinue) -and (Get-VBRCDPPolicy -ErrorAction SilentlyContinue).count -gt 0)) {
+                if ((($Bkjobs).count -gt 0) -or (($TBkjobs).count -gt 0) -or (($SBkjobs).count -gt 0) -or ((Get-Command 'Get-VBRCDPPolicy' -ErrorAction SilentlyContinue) -and ($CDPPolicies).count -gt 0)) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.Jobs {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.JobsParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -496,7 +480,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                             Backup Restore Points Section                                   #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Jobs.Restores -gt 0) {
-                if (((Get-VBRBackup -WarningAction SilentlyContinue).count -gt 0) -or ((Get-VBRTapeJob).count -gt 0) -or ((Get-VBRSureBackupJob).count -gt 0)) {
+                if ((($BackupJobs).count -gt 0) -or (($TBkjobs).count -gt 0) -or (($SBkjobs).count -gt 0)) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.BackupRestorePoints {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.BackupRestorePointsParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -532,7 +516,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
                     try {
                         if ($_.Value) {
                             if ($DiagramTypeHash[$_.Name] -eq 'Backup-to-CloudConnect-Tenant') {
-                                $Tenants = Get-VBRCloudTenant | Select-Object -Property Name | Sort-Object
+                                $Tenants = $CloudTenants | Select-Object -Property Name | Sort-Object
                                 foreach ($Tenant in $Tenants.Name) {
                                     Get-AbrVbrDiagrammer -DiagramType $DiagramTypeHash[$_.Name] -Tenant $Tenant -Direction 'left-to-right'
                                 }

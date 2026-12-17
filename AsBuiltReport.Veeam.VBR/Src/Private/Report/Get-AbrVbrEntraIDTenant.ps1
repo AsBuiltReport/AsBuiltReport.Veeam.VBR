@@ -27,7 +27,7 @@ function Get-AbrVbrEntraIDTenant {
     }
 
     process {
-        if ($EntraIDObjs = Get-VBREntraIDTenant) {
+        if ($EntraIDObjs) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph ($LocalizedData.Paragraph -f $VeeamBackupServer)
                 BlankLine

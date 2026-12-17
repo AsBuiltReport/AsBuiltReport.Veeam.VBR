@@ -28,7 +28,7 @@ function Get-AbrVbrEmailNotificationSetting {
 
     process {
         try {
-            if ($EmailSettings = Get-VBRMailNotificationConfiguration) {
+            if ($EmailSettings) {
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

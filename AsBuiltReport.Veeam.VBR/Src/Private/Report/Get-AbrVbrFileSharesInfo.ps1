@@ -27,13 +27,13 @@ function Get-AbrVbrFileSharesInfo {
     }
 
     process {
-        if ($ShareObjs = Get-VBRNASServer -WarningAction SilentlyContinue) {
+        if ($Shares) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph ($LocalizedData.Paragraph -f $VeeamBackupServer)
                 BlankLine
                 $OutObj = @()
                 try {
-                    foreach ($ShareObj in $ShareObjs) {
+                    foreach ($ShareObj in $Shares) {
                         $Path = $Null
                         try {
                             if ($ShareObj.Type -eq 'FileServer') {

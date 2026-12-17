@@ -19,19 +19,17 @@ function Get-AbrBackupTapeServerInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Tape Servers information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Tape Servers information from $($VBRBackupServer)."
         try {
 
-            $TapeServers = Get-VBRTapeServer
-
             $BackupTapeServersInfo = @()
-            if ($TapeServers) {
-                foreach ($TapeServer in $TapeServers) {
+            if ($TapeServer) {
+                foreach ($TapeServerObj in $TapeServer) {
 
                     $Rows = @{
-                        IP = Get-AbrNodeIP -Hostname $TapeServer.Name
+                        IP = Get-AbrNodeIP -Hostname $TapeServerObj.Name
                         Role = 'Tape Server'
-                        State = switch ($TapeServer.IsAvailable) {
+                        State = switch ($TapeServerObj.IsAvailable) {
                             'True' { 'Available' }
                             'False' { 'Unavailable' }
                         }
@@ -39,9 +37,9 @@ function Get-AbrBackupTapeServerInfo {
 
 
                     $TempBackupTapeServersInfo = [PSCustomObject]@{
-                        Name = if (Get-ValidateIP $TapeServer.Name) { "$($TapeServer.Name.toUpper())" } else { "$($TapeServer.Name.toUpper().split('.')[0])" }
-                        Label = Add-NodeIcon -Name "$((Remove-SpecialCharacter -String $TapeServer.Name.split('.')[0] -SpecialChars '\').toUpper())" -IconType 'VBR_Tape_Server' -Align 'Center' -Rows $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $MainGraphBGColor -CellBackgroundColor $MainGraphBGColor -FontColor $Fontcolor
-                        Id = $TapeServer.Id
+                        Name = if (Get-ValidateIP $TapeServerObj.Name) { "$($TapeServerObj.Name.toUpper())" } else { "$($TapeServerObj.Name.toUpper().split('.')[0])" }
+                        Label = Add-NodeIcon -Name "$((Remove-SpecialCharacter -String $TapeServerObj.Name.split('.')[0] -SpecialChars '\').toUpper())" -IconType 'VBR_Tape_Server' -Align 'Center' -Rows $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $MainGraphBGColor -CellBackgroundColor $MainGraphBGColor -FontColor $Fontcolor
+                        Id = $TapeServerObj.Id
                     }
 
                     $BackupTapeServersInfo += $TempBackupTapeServersInfo

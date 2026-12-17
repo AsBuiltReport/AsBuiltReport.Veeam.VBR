@@ -28,12 +28,12 @@ function Get-AbrVbrRepljob {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -eq 'VMware Replication' -or $_.TypeToString -eq 'Hyper-V Replication' } | Sort-Object -Property Name) {
+            if ($RepBkjobs = $Bkjobs | Where-Object { $_.TypeToString -eq 'VMware Replication' -or $_.TypeToString -eq 'Hyper-V Replication' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $RepBkjobs) {
                         try {
 
                             $inObj = [ordered] @{

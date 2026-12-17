@@ -27,8 +27,7 @@ function Get-AbrWanAccelInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Wan Accel information from $($VBRServer)."
-        $WanAccels = Get-VBRWANAccelerator
+        Write-PScriboMessage "Collecting Wan Accel information from $($VBRBackupServer)."
 
         if ($WanAccels) {
             $WanAccelsInfo = $WanAccels | ForEach-Object {

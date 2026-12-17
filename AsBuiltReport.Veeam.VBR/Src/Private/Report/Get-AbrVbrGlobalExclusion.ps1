@@ -27,7 +27,7 @@ function Get-AbrVbrGlobalExclusion {
 
     process {
         try {
-            if ($MalwareDetectionExclusions = Get-VBRMalwareDetectionExclusion) {
+            if ($MalwareDetectionExclusions) {
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
@@ -58,7 +58,7 @@ function Get-AbrVbrGlobalExclusion {
                     } catch {
                         Write-PScriboMessage -IsWarning "Malware Detection Exclusions Section: $($_.Exception.Message)"
                     }
-                    if ($VMExclusions = Get-VBRVMExclusion) {
+                    if ($VMExclusions) {
                         try {
                             Write-PScriboMessage ($LocalizedData.CollectingVM -f $System)
                             Section -ExcludeFromTOC -Style Heading5 $LocalizedData.HeadingVM {

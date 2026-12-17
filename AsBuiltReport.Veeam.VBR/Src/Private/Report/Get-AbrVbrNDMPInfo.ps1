@@ -28,7 +28,7 @@ function Get-AbrVbrNDMPInfo {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.Edition -in @('EnterprisePlus', 'Enterprise') -and $_.Status -ne 'Expired' }) {
-                if ($NDMPObjs = Get-VBRNDMPServer | Sort-Object -Property Name) {
+                if ($NDMPObjs) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
@@ -43,7 +43,7 @@ function Get-AbrVbrNDMPInfo {
                                         $LocalizedData.Port = $NDMPObj.Port
                                         $LocalizedData.Gateway = switch ($NDMPObj.SelectedGatewayId) {
                                             '00000000-0000-0000-0000-000000000000' { $LocalizedData.Automatic }
-                                            default { (Get-VBRServer | Where-Object { $_.Id -eq $NDMPObj.SelectedGatewayId }).Name }
+                                            default { ($VbrManagedServers | Where-Object { $_.Id -eq $NDMPObj.SelectedGatewayId }).Name }
                                         }
                                     }
 

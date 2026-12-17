@@ -19,11 +19,7 @@ function Get-AbrHAClusterInfo {
 
     process {
         try {
-            Write-PScriboMessage "Collecting HA Cluster Node information from $($VBRServer)."
-
-            if ($VbrVersion.Major -ge 13) {
-                $HACluster = try { Get-VBRHighAvailabilityCluster -WarningAction SilentlyContinue } catch { Out-Null }
-            }
+            Write-PScriboMessage "Collecting HA Cluster Node information from $($VBRBackupServer)."
 
             if ($HACluster) {
                 $HAClusterNodeInfo = @()

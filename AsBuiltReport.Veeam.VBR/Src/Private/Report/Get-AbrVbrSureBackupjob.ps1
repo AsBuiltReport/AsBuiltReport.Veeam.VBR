@@ -28,7 +28,7 @@ function Get-AbrVbrSureBackupjob {
 
     process {
         try {
-            if ($SBkjobs = Get-VBRSureBackupJob | Sort-Object -Property 'Job Name') {
+            if ($SBkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

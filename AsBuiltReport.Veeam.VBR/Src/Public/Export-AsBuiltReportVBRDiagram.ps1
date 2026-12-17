@@ -299,7 +299,7 @@ function Export-AsBuiltReportVBRDiagram {
             $Tenants = @()
             if ($TypesToExport -contains 'Backup-to-CloudConnect-Tenant') {
                 try {
-                    $Tenants = Get-VBRCloudTenant | Select-Object -ExpandProperty Name | Sort-Object
+                    $Tenants = $CloudTenants | Select-Object -ExpandProperty Name | Sort-Object
                     if (-not $Tenants) {
                         Write-Warning "Export-AsBuiltReportVBRDiagram: No Cloud Connect tenants found on '$System'. Skipping 'Backup-to-CloudConnect-Tenant'."
                     }

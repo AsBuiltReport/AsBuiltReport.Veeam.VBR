@@ -19,13 +19,11 @@ function Get-AbrBackupProtectedGroupInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Protected Group information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Protected Group information from $($VBRBackupServer)."
         try {
-            [Array]$ProtectedGroups = Get-VBRProtectionGroup
-
             $ProtectedGroupInfo = @()
-            if ($ProtectedGroups) {
-                foreach ($ProtectedGroup in $ProtectedGroups) {
+            if ($ProtectionGroups) {
+                foreach ($ProtectedGroup in $ProtectionGroups) {
 
                     $Rows = @{
                         'Type' = $ProtectedGroup.Type

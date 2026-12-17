@@ -28,17 +28,17 @@ function Get-AbrVbrTapeLibrary {
 
     process {
         try {
-            if ($TapeObjs = Get-VBRTapeLibrary | Sort-Object -Property Name) {
+            if ($TapeLibrary) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        foreach ($TapeObj in $TapeObjs) {
+                        foreach ($TapeObj in $TapeLibrary) {
                             try {
                                 Section -Style Heading4 $($TapeObj.Name) {
 
-                                    $TapeServer = (Get-VBRTapeServer | Where-Object { $_.Id -eq $TapeObj.TapeServerId }).Name
+                                    $TapeServer = ($TapeServer | Where-Object { $_.Id -eq $TapeObj.TapeServerId }).Name
                                     $inObj = [ordered] @{
                                         $LocalizedData.LibraryName = $TapeObj.Name
                                         $LocalizedData.LibraryModel = $TapeObj.Model
@@ -73,7 +73,7 @@ function Get-AbrVbrTapeLibrary {
                                     #                                  Tape Drives Section                                        #
                                     #---------------------------------------------------------------------------------------------#
                                     try {
-                                        if ($DriveObjs = Get-VBRTapeDrive -Library $TapeObj.Id) {
+                                        if ($DriveObjs = $TapeDrive | Where-Object { $_.LibraryId -eq $TapeObj.Id }) {
                                             Write-PScriboMessage "Collecting $($TapeObj.Name) Tape Drives"
                                             Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.TapeDrives {
                                                 $OutObj = @()
@@ -123,7 +123,7 @@ function Get-AbrVbrTapeLibrary {
                                     #---------------------------------------------------------------------------------------------#
                                     try {
                                         if ($InfoLevel.Tape.Library -ge 2) {
-                                            if ($MediumObjs = Get-VBRTapeMedium -Library $TapeObj.Id) {
+                                            if ($MediumObjs = $TapeMedium | Where-Object { $_.LibraryId -eq $TapeObj.Id }) {
                                                 Write-PScriboMessage "Collecting $($TapeObj.Name) Tape Medium"
                                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.TapeMediums {
                                                     $OutObj = @()

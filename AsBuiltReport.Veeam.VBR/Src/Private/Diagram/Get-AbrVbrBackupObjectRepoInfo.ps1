@@ -20,12 +20,11 @@ function Get-AbrBackupObjectRepoInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Object Storage Repository information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Object Storage Repository information from $($VBRBackupServer)."
         try {
-            $ObjStorages = Get-VBRObjectStorageRepository
             $ObjStorageInfo = @()
-            if ($ObjStorages) {
-                foreach ($ObjStorage in $ObjStorages) {
+            if ($BkObjectStorageRepo) {
+                foreach ($ObjStorage in $BkObjectStorageRepo) {
 
                     if ($ObjStorage.AmazonS3Folder) {
                         $Folder = $ObjStorage.AmazonS3Folder

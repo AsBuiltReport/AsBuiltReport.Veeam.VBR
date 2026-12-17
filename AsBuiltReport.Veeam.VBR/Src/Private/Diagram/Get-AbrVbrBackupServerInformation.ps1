@@ -20,19 +20,19 @@ function Get-AbrBackupServerInformation {
     )
     process {
         try {
-            if (($VbrVersion.Major -gt 13) -and (-not (Get-VBRServer | Where-Object { $_.Description -eq 'Backup server' -and $_.Type -eq 'Linux' })) -and $ClientOSVersion -eq 'Win32NT') {
+            if (($VbrVersion.Major -gt 13) -and (-not ($VbrManagedServers | Where-Object { $_.Description -eq 'Backup server' -and $_.Type -eq 'Linux' })) -and $ClientOSVersion -eq 'Win32NT') {
                 if (-not $IsLocalServer) {
-                    if (Test-WSMan -Credential $Credential -Authentication Negotiate -ComputerName $VBRServer -ErrorAction SilentlyContinue) {
-                        $PssSession = try { New-PSSession $VBRServer -Credential $Credential -Authentication Negotiate -ErrorAction Stop -Name 'PSSBackupServerDiagram' } catch {
-                            Write-Error "Veeam.Diagrammer: New-PSSession: Unable to connect to $($VBRServer), WinRM disabled or not configured."
+                    if (Test-WSMan -Credential $Credential -Authentication Negotiate -ComputerName $VBRBackupServer -ErrorAction SilentlyContinue) {
+                        $PssSession = try { New-PSSession $VBRBackupServer -Credential $Credential -Authentication Negotiate -ErrorAction Stop -Name 'PSSBackupServerDiagram' } catch {
+                            Write-Error "Veeam.Diagrammer: New-PSSession: Unable to connect to $($VBRBackupServer), WinRM disabled or not configured."
                             Write-Error -Message $_.Exception.Message
                         }
                     } else {
-                        Write-Error "Veeam.Diagrammer: Test-WSMan: Unable to connect to $($VBRServer), WinRM disabled or not configured."
+                        Write-Error "Veeam.Diagrammer: Test-WSMan: Unable to connect to $($VBRBackupServer), WinRM disabled or not configured."
                     }
                 }
             }
-            Write-PScriboMessage "Collecting Backup Server information from $($VBRServer)."
+            Write-PScriboMessage "Collecting Backup Server information from $($VBRBackupServer)."
 
             if ($IsLocalServer) {
                 $VeeamInfo = & {
@@ -47,7 +47,7 @@ function Get-AbrBackupServerInformation {
                         DBInfo11 = $VeeamDBInfo11
                     }
                 }
-                $VeeamBuild = Get-VBRBackupServerInfo
+                $VeeamBuild = $VbrBackupServerInfo
             } else {
                 if ($PssSession) {
                     $VeeamInfo = Invoke-Command -Session $PssSession -ErrorAction SilentlyContinue -ScriptBlock {
@@ -63,7 +63,7 @@ function Get-AbrBackupServerInformation {
                         }
                     }
                 } else {
-                    $VeeamBuild = Get-VBRBackupServerInfo
+                    $VeeamBuild = $VbrBackupServerInfo
                 }
             }
 
@@ -73,23 +73,19 @@ function Get-AbrBackupServerInformation {
                 $VeeamInfo.DBInfo12.SqlServerName
             } elseif ($VeeamInfo.DBInfo12.SqlHostName) {
                 switch ($VeeamInfo.DBInfo12.SqlHostName) {
-                    'localhost' { $VBRServer }
+                    'localhost' { $VBRBackupServer }
                     default { $VeeamInfo.DBInfo12.SqlHostName }
                 }
             } else {
-                $VBRServer
+                $VBRBackupServer
             }
 
-            if ($VBRServer) {
-                $Roles = if ($VeeamDBInfo -eq $VBRServer) { 'Backup and Database' } else { 'Backup Server' }
+            if ($VBRBackupServer) {
+                $Roles = if ($VeeamDBInfo -eq $VBRBackupServer) { 'Backup and Database' } else { 'Backup Server' }
                 $DBType = $VeeamInfo.DBFlavor.SqlActiveConfiguration
 
-                if ($VbrVersion.Major -ge 13) {
-                    $HACluster = try { Get-VBRHighAvailabilityCluster -WarningAction SilentlyContinue } catch { Out-Null }
-                }
-
                 $Rows = [ordered] @{
-                    IP = Get-AbrNodeIP -Hostname $VBRServer
+                    IP = Get-AbrNodeIP -Hostname $VBRBackupServer
                     Role = $Roles
                 }
 
@@ -120,8 +116,8 @@ function Get-AbrBackupServerInformation {
                 $Rows = [PSCustomObject]$Rows
 
                 $script:BackupServerInfo = [PSCustomObject]@{
-                    Name = if (Get-ValidateIP $VBRServer) { "$($VBRServer.toUpper())" } else { "$($VBRServer.toUpper().split('.')[0])" }
-                    Label = Add-NodeIcon -Name "$($VBRServer.split('.')[0])" -IconType 'VBR_Server' -Align 'Center' -RowsOrdered $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $BackupServerBGColor -CellBackgroundColor $BackupServerBGColor -FontColor $Fontcolor
+                    Name = if (Get-ValidateIP $VBRBackupServer) { "$($VBRBackupServer.toUpper())" } else { "$($VBRBackupServer.toUpper().split('.')[0])" }
+                    Label = Add-NodeIcon -Name "$($VBRBackupServer.split('.')[0])" -IconType 'VBR_Server' -Align 'Center' -RowsOrdered $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $BackupServerBGColor -CellBackgroundColor $BackupServerBGColor -FontColor $Fontcolor
                     Spacer = Add-NodeIcon -Name ' ' -IconType 'VBR_Bid_Arrow' -Align 'Center' -ImagesObj $Images -IconDebug $IconDebug -TableBackgroundColor $BackupServerBGColor -CellBackgroundColor $BackupServerBGColor -FontColor $Fontcolor
                 }
             }

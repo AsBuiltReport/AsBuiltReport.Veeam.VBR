@@ -27,7 +27,7 @@ function Get-AbrVbrFileShareBackupjobConf {
     }
 
     process {
-        if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -like 'File Backup' -or $_.TypeToString -like 'Object Storage Backup' } | Sort-Object -Property Name) {
+        if ($FSBkjobs = $Bkjobs | Where-Object { $_.TypeToString -like 'File Backup' -or $_.TypeToString -like 'Object Storage Backup' } | Sort-Object -Property Name) {
             if ($VbrVersion -lt [version]'12.1') {
                 $BSName = $LocalizedData.HeadingFileShare
             } else {
@@ -36,13 +36,13 @@ function Get-AbrVbrFileShareBackupjobConf {
             Section -Style Heading3 $BSName {
                 Paragraph ($LocalizedData.Paragraph -f $BSName.ToLower())
                 BlankLine
-                foreach ($Bkjob in $Bkjobs) {
+                foreach ($Bkjob in $FSBkjobs) {
                     try {
                         Section -Style Heading4 $($Bkjob.Name) {
                             Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.CommonInformation {
                                 $OutObj = @()
                                 try {
-                                    $CommonInfos = (Get-VBRJob -WarningAction SilentlyContinue -Name $Bkjob.Name | Where-Object { $_.TypeToString -ne 'Windows Agent Backup' }).Info
+                                    $CommonInfos = ($Bkjobs | Where-Object { $_.Name -eq $Bkjob.Name } | Where-Object { $_.TypeToString -ne 'Windows Agent Backup' }).Info
                                     foreach ($CommonInfo in $CommonInfos) {
                                         try {
 
@@ -124,11 +124,11 @@ function Get-AbrVbrFileShareBackupjobConf {
                                     }
                                 }
                             } else {
-                                if ((Get-VBRUnstructuredBackupJob -Id $Bkjob.Id).BackupObject) {
+                                if (($UnstructuredBackupJobs | Where-Object { $_.Id -eq $Bkjob.Id }).BackupObject) {
                                     Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.Objects {
                                         $OutObj = @()
                                         try {
-                                            foreach ($OBJ in ((Get-VBRUnstructuredBackupJob -Id $Bkjob.Id).BackupObject)) {
+                                            foreach ($OBJ in (($UnstructuredBackupJobs | Where-Object { $_.Id -eq $Bkjob.Id }).BackupObject)) {
 
                                                 $inObj = [ordered] @{
                                                     $LocalizedData.Name = $OBJ.Server.FriendlyName
@@ -177,8 +177,8 @@ function Get-AbrVbrFileShareBackupjobConf {
                                     $inObj = [ordered] @{
                                         $LocalizedData.BackupRepository = switch ($Bkjob.info.TargetRepositoryId) {
                                             '00000000-0000-0000-0000-000000000000' { $Bkjob.TargetDir }
-                                            { $Null -eq (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { (Get-VBRBackupRepository -ScaleOut | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
-                                            default { (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                            { $Null -eq ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { ($BkRepositoriesScaleOuts | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                            default { ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
                                         }
                                         $LocalizedData.KeepAllFileVersions = "$($Bkjob.Options.NasBackupRetentionPolicy.ShortTermRetention) $($Bkjob.Options.NasBackupRetentionPolicy.ShortTermRetentionUnit)"
                                     }
@@ -191,7 +191,7 @@ function Get-AbrVbrFileShareBackupjobConf {
 
                                     if ($Bkjob.Options.NasBackupRetentionPolicy.LongTermEnabled -and ($VbrVersion -lt [version]'12.1')) {
                                         $inObj.add($LocalizedData.KeepPreviousFileVersions, "$($Bkjob.Options.NasBackupRetentionPolicy.LongTermRetention) $($Bkjob.Options.NasBackupRetentionPolicy.LongTermRetentionUnit)")
-                                        $inObj.add($LocalizedData.ArchiveRepository, (Get-VBRNASBackupJob -WarningAction SilentlyContinue | Where-Object { $_.id -eq $BKjob.id }).LongTermBackupRepository.Name)
+                                        $inObj.add($LocalizedData.ArchiveRepository, ($NASBackupJobs | Where-Object { $_.id -eq $BKjob.id }).LongTermBackupRepository.Name)
                                         $inObj.add($LocalizedData.FileToArchive, $FiletoArchive)
                                     }
 
@@ -292,7 +292,7 @@ function Get-AbrVbrFileShareBackupjobConf {
                                                     $LocalizedData.EnabledBackupFileEncryption = $Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled
                                                     $LocalizedData.EncryptionKey = switch ($Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled) {
                                                         $false { $LocalizedData.None }
-                                                        default { (Get-VBREncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
+                                                        default { ($BkEncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
                                                     }
                                                 }
                                                 $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
@@ -435,7 +435,7 @@ function Get-AbrVbrFileShareBackupjobConf {
                                     Write-PScriboMessage -IsWarning "Storage Options Section: $($_.Exception.Message)"
                                 }
                             }
-                            $ArchiveRepoTarget = Get-VBRUnstructuredBackupJob -Id $Bkjob.Id
+                            $ArchiveRepoTarget = $UnstructuredBackupJobs | Where-Object { $_.Id -eq $Bkjob.Id }
                             if ($ArchiveRepoTarget.LongTermRetentionPeriodEnabled) {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.ArchiveRepository {
                                     $OutObj = @()

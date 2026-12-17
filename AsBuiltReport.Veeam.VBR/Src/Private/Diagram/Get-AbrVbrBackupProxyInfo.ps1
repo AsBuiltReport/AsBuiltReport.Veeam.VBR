@@ -24,13 +24,13 @@ function Get-AbrBackupProxyInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Backup Proxy information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Backup Proxy information from $($VBRBackupServer)."
         try {
             $BPType = switch ($Type) {
-                'vmware' { Get-VBRViProxy }
-                'hyperv' { Get-VBRHvProxy }
-                'nas' { Get-VBRNASProxyServer }
-                'cdp' { Get-VBRCDPProxy }
+                'vmware' { $ViBackupProxies }
+                'hyperv' { $HvBackupProxies }
+                'nas' { $NASBackupProxies }
+                'cdp' { $CDPBackupProxies }
             }
             $BackupProxies = $BPType
             $BackupProxyInfo = @()

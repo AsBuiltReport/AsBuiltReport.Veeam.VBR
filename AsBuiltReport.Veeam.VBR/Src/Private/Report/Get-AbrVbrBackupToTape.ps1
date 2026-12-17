@@ -28,13 +28,13 @@ function Get-AbrVbrBackupToTape {
 
     process {
         try {
-            if ($TBkjobs = Get-VBRTapeJob | Where-Object { $_.Type -eq 'BackupToTape' } | Sort-Object -Property Name) {
+            if ($TBkjobsFilter = $TBkjobs | Where-Object { $_.Type -eq 'BackupToTape' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    if ($TBkjobs) {
-                        foreach ($TBkjob in $TBkjobs) {
+                    if ($TBkjobsFilter) {
+                        foreach ($TBkjob in $TBkjobsFilter) {
                             Section -Style Heading4 $($TBkjob.Name) {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.BackupsInformation {
                                     $OutObj = @()
@@ -96,8 +96,32 @@ function Get-AbrVbrBackupToTape {
                                                     if ($LinkedBkJob.Type) {
                                                         $Repository = $LinkedBkJob.Name
                                                         $Type = $LocalizedData.RepositoryType
+                                                    } elseif ($LinkedBkJob.Type -eq 'ExtendableRepository') {
+                                                        $Repository = 'SOBR'
+                                                        $Type = $LinkedBkJob.Type
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'NfsShare') {
+                                                        $Repository = $LinkedBkJob.Server.Info.Path
+                                                        $Type = $LinkedBkJob.Server.Info.Type
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'CifsShare') {
+                                                        $Repository = $LinkedBkJob.Path
+                                                        $Type = $LinkedBkJob.Server.Info.Type
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'Linux') {
+                                                        $Repository = $LinkedBkJob.Server.Info.Path
+                                                        $Type = $LinkedBkJob.Server.Info.Type
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'Windows') {
+                                                        $Repository = $LinkedBkJob.Server.Info.Path
+                                                        $Type = $LinkedBkJob.Server.Info.Type
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'AmazonS3Server') {
+                                                        $Repository = $LinkedBkJob.Server.Info
+                                                        $Type = $LinkedBkJob.Server.FriendlyName
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'AzureBlobServer') {
+                                                        $Repository = $LinkedBkJob.Server.Info
+                                                        $Type = $LinkedBkJob.Server.FriendlyName
+                                                    } elseif ($LinkedBkJob.Server.Type -eq 'S3CompatibleServer') {
+                                                        $Repository = $LinkedBkJob.Server.ServicePoint
+                                                        $Type = $LinkedBkJob.Server.FriendlyName
                                                     } else {
-                                                        $Repository = $LinkedBkJob.GetTargetRepository().Name
+                                                        $Repository = try { $LinkedBkJob.GetTargetRepository().Name } catch { '--' }
                                                         $Type = $LocalizedData.BackupJob
                                                     }
                                                     if ($LinkedBkJob.Group -eq 'BackupRepository') {
@@ -193,11 +217,11 @@ function Get-AbrVbrBackupToTape {
                                                     $inObj = [ordered] @{
                                                         $LocalizedData.Name = $BackupMediaPool.Name
                                                         $LocalizedData.PoolType = $BackupMediaPool.Type
-                                                        $LocalizedData.TapeCount = (Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).count
-                                                        $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size ((Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).Free | Measure-Object -Sum).Sum
+                                                        $LocalizedData.TapeCount = ($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.Id }).count
+                                                        $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size (($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.Id }).Free | Measure-Object -Sum).Sum
                                                         $LocalizedData.EncryptionEnabled = $BackupMediaPool.EncryptionOptions.Enabled
                                                         $LocalizedData.EncryptionKey = switch ($BackupMediaPool.EncryptionOptions.Enabled) {
-                                                            'True' { (Get-VBREncryptionKey | Where-Object { $_.Id -eq $BackupMediaPool.EncryptionOptions.Key.Id }).Description }
+                                                            'True' { ($BkEncryptionKey | Where-Object { $_.Id -eq $BackupMediaPool.EncryptionOptions.Key.Id }).Description }
                                                             'False' { $LocalizedData.Disabled }
                                                             default { $BackupMediaPool.EncryptionOptions.Key.Id }
                                                         }
@@ -333,11 +357,11 @@ function Get-AbrVbrBackupToTape {
                                                     $inObj = [ordered] @{
                                                         $LocalizedData.MediaPoolCol = $BackupMediaPool.Name
                                                         $LocalizedData.PoolType = $BackupMediaPool.Type
-                                                        $LocalizedData.TapeCount = (Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).count
-                                                        $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size ((Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).Free | Measure-Object -Sum).Sum
+                                                        $LocalizedData.TapeCount = ($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.id }).count
+                                                        $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size (($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.id }).Free | Measure-Object -Sum).Sum
                                                         $LocalizedData.EncryptionEnabled = $BackupMediaPool.EncryptionOptions.Enabled
                                                         $LocalizedData.EncryptionKey = switch ($BackupMediaPool.EncryptionOptions.Enabled) {
-                                                            'True' { (Get-VBREncryptionKey | Where-Object { $_.Id -eq $BackupMediaPool.EncryptionOptions.Key.Id }).Description }
+                                                            'True' { ($BkEncryptionKey | Where-Object { $_.Id -eq $BackupMediaPool.EncryptionOptions.Key.Id }).Description }
                                                             'False' { $LocalizedData.Disabled }
                                                             default { $BackupMediaPool.EncryptionOptions.Key.Id }
                                                         }
@@ -544,7 +568,7 @@ function Get-AbrVbrBackupToTape {
                                                 } elseif ($TBkjob.ScheduleOptions.Type -eq 'AfterJob') {
                                                     $Schedule = switch ($TBkjob.ScheduleOptions.JobId) {
                                                         $Null { $LocalizedData.Unknown }
-                                                        default { " After Job: $((Get-VBRJob -WarningAction SilentlyContinue | Where-Object {$_.Id -eq $TBkjob.ScheduleOptions.JobId}).Name)" }
+                                                        default { " After Job: $(($Bkjobs | Where-Object {$_.Id -eq $TBkjob.ScheduleOptions.JobId}).Name)" }
                                                     }
                                                 } elseif ($TBkjob.ScheduleOptions.Type -eq 'AfterNewBackup') {
                                                     $Schedule = $LocalizedData.AfterNewBackupFileAppears

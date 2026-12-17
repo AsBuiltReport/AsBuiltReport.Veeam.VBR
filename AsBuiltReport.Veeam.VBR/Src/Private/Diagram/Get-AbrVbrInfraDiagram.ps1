@@ -18,11 +18,11 @@ function Get-AbrInfraDiagram {
     #>
 
     begin {
-        Write-PScriboMessage "Collecting Backup Infrastructure information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Backup Infrastructure information from $($VBRBackupServer)."
     }
 
     process {
-        if ($VBRServer) {
+        if ($VBRBackupServer) {
 
             #-----------------------------------------------------------------------------------------------#
             #                                Graphviz Node Section                                          #
@@ -167,11 +167,6 @@ function Get-AbrInfraDiagram {
                     $ProxiesSubgraphNode
                 }
 
-            } else {
-                SubGraph ProxyServer -Attributes @{Label = (Add-HtmlLabel -Name 'ProxyServer' -ImagesObj $Images -Label 'Backup Proxies' -IconType 'VBR_Proxy' -SubgraphLabel -IconDebug $IconDebug -FontBold -TableBackgroundColor $MainGraphBGColor -FontColor $FontColor); fontsize = 18; penwidth = 1.5; labelloc = 'b'; style = 'dashed,rounded' } {
-
-                    Node -Name Proxies -Attributes @{Label = 'No Backup Proxies'; shape = 'rectangle'; labelloc = 'c'; fixedsize = $true; width = '3'; height = '2'; penwidth = 0 }
-                }
             }
 
             # vSphere Graphviz Cluster
@@ -487,7 +482,7 @@ function Get-AbrInfraDiagram {
             }
 
             # WanAccels Graphviz Cluster
-            if ($WanAccels = Get-AbrWanAccelInfo) {
+            if ($WanAccels) {
                 if ($WanAccels.Name.count -le 5) {
                     $columnSize = $WanAccels.Name.count
                 } else {
@@ -876,9 +871,11 @@ function Get-AbrInfraDiagram {
                 Add-NodeEdge -From Proxies -To VirtualInfra -EdgeStyle dashed -Arrowtail dot -Arrowhead dot -EdgeLength 1 -EdgeThickness 3 -EdgeColor $Edgecolor
             }
 
-            # Connect Veeam Repository to the Dummy line
-            Add-NodeEdge -From VBRRepoPoint -To Repositories -EdgeStyle dashed -Arrowtail none -Arrowhead dot -EdgeLength 1 -EdgeThickness 3 -EdgeColor $Edgecolor
+            if ($RepositoriesNode) {
+                # Connect Veeam Repository to the Dummy line
+                Add-NodeEdge -From VBRRepoPoint -To Repositories -EdgeStyle dashed -Arrowtail none -Arrowhead dot -EdgeLength 1 -EdgeThickness 3 -EdgeColor $Edgecolor
 
+            }
             # Connect Veeam Object Repository to the Dummy line
             if ($ObjStorageSubgraphNode) {
                 Add-NodeEdge -From ObjectRepos -To VBRRepoPoint -EdgeStyle dashed -Arrowtail dot -Arrowhead none -EdgeLength 2 -EdgeThickness 3 -EdgeColor $Edgecolor

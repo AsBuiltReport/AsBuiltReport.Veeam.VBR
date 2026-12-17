@@ -28,8 +28,8 @@ function Get-AbrVbrSureBackup {
 
     process {
         try {
-            $SureBackupAGs = Get-VBRApplicationGroup | Sort-Object -Property Name
-            $SureBackupVLs = Get-VBRVirtualLab | Sort-Object -Property Name
+            $SureBackupAGs = $ApplicationGroups
+            $SureBackupVLs = $VirtualLab
             if ($SureBackupAGs -or $SureBackupVLs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
@@ -147,7 +147,7 @@ function Get-AbrVbrSureBackup {
                                 $OutObj | Sort-Object -Property $LocalizedData.Name | Table @TableParams
                                 if ($InfoLevel.Infrastructure.SureBackup -ge 2) {
                                     try {
-                                        $SureBackupVLCs = Get-VBRViVirtualLabConfiguration | Sort-Object -Property Name
+                                        $SureBackupVLCs = $SBkViVLC
                                         if ($SureBackupVLCs) {
                                             Section -Style Heading5 $LocalizedData.vSphereVLCHeading {
                                                 foreach ($SureBackupVLC in $SureBackupVLCs) {
@@ -263,7 +263,7 @@ function Get-AbrVbrSureBackup {
                                         Write-PScriboMessage -IsWarning "SureBackup vSphere Virtual Labs Configuration Section: $($_.Exception.Message)"
                                     }
                                     try {
-                                        $SureBackupHvVLCs = try { Get-VBRHvVirtualLabConfiguration | Sort-Object -Property Name } catch { $Null }
+                                        $SureBackupHvVLCs = $SBkHvVLC
                                         if ($SureBackupHvVLCs) {
                                             Section -Style Heading5 $LocalizedData.HvVLCHeading {
                                                 foreach ($SureBackupHvVLC in $SureBackupHvVLCs) {

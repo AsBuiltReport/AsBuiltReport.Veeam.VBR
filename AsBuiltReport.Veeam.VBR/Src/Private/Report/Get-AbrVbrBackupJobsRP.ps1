@@ -26,16 +26,16 @@ function Get-AbrVbrBackupJobsRP {
 
     process {
         try {
-            if ($BackupJobs = Get-VBRBackup | Sort-Object -Property Name) {
+            if ($BackupJobs) {
                 Write-PScriboMessage $LocalizedData.Collecting
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     foreach ($BackupJob in $BackupJobs) {
-                        if ($BackupJobRestorePoints = Get-VBRRestorePoint -Backup $BackupJob | Sort-Object -Property VMName, CreationTimeUt, Type) {
+                        if ($BkJobRestorePoints = $BackupJobRestorePoints | Where-Object { $_.BackupId -eq $BackupJob.Id } | Sort-Object -Property VMName, CreationTimeUt, Type) {
                             Section -ExcludeFromTOC -Style NOTOCHeading4 $BackupJob.Name {
                                 $RestorePointInfo = @()
-                                foreach ($RestorePoint in $BackupJobRestorePoints) {
+                                foreach ($RestorePoint in $BkJobRestorePoints) {
                                     try {
                                         $DedupRatio = $RestorePoint.GetStorage().stats.DedupRatio
                                         $CompressRatio = $RestorePoint.GetStorage().stats.CompressRatio

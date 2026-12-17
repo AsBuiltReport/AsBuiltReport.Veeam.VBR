@@ -20,12 +20,11 @@ function Get-AbrBackupArchObjRepoInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Archive Object Storage Repository information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Archive Object Storage Repository information from $($VBRBackupServer)."
         try {
-            $ArchObjStorages = Get-VbrArchiveObjectStorageRepository
             $ArchObjStorageInfo = @()
-            if ($ArchObjStorages) {
-                foreach ($ArchObjStorage in $ArchObjStorages) {
+            if ($BkObjectRepoArchives) {
+                foreach ($ArchObjStorage in $BkObjectRepoArchives) {
 
                     if ($ArchObjStorage.AmazonS3Folder) {
                         $Folder = $ArchObjStorage.AmazonS3Folder

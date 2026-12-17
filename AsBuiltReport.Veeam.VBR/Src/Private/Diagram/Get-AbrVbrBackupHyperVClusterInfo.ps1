@@ -20,14 +20,14 @@ function Get-AbrBackupHyperVClusterInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting HyperV Cluster HyperVisor information from $($VBRServer)."
+        Write-PScriboMessage "Collecting HyperV Cluster HyperVisor information from $($VBRBackupServer)."
         try {
-            $HyObjs = Get-VBRServer | Where-Object { $_.Type -eq 'HvCluster' }
+            $HyObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'HvCluster' }
             $HyObjsInfo = @()
             if ($HyObjs) {
                 foreach ($HyObj in $HyObjs) {
                     try {
-                        $HvHosts = Get-VBRServer | Where-Object { $_.Type -eq 'HvServer' -and $_.ParentId -match $HyObj.Id }
+                        $HvHosts = $VbrManagedServers | Where-Object { $_.Type -eq 'HvServer' -and $_.ParentId -match $HyObj.Id }
                         $Rows = @{
                             IP = Get-AbrNodeIP -Hostname $HyObj.Info.DnsName
                         }

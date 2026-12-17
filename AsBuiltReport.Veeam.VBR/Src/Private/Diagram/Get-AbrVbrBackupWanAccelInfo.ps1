@@ -20,12 +20,11 @@ function Get-AbrBackupWanAccelInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Wan Accelerator information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Wan Accelerator information from $($VBRBackupServer)."
         try {
-            $WANACCELS = Get-VBRWANAccelerator
             $WANACCELInfo = @()
             if ($WANACCELS) {
-                foreach ($WANACCEL in $WANACCELS) {
+                foreach ($WANACCEL in $WANAccels) {
 
                     $AdditionalInfo = [PSCustomObject]@{
                         IP = Get-AbrNodeIP -Hostname $WANACCEL.Name

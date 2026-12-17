@@ -29,7 +29,7 @@ function Get-AbrVbrCloudConnectGP {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if ($CloudObjects = Get-VBRCloudGatewayPool | Sort-Object -Property Name) {
+                if ($CloudObjects = $CloudGatewayPool | Sort-Object -Property Name) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine

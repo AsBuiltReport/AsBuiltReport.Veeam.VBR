@@ -29,10 +29,10 @@ function Get-AbrVbrBackupServerInfo {
     process {
         try {
             $script:BackupServers = switch ($VbrVersion) {
-                { $_.Major -lt 13 } { Get-VBRServer -Type Local }
-                default { Get-VBRServer | Where-Object { $_.Description -eq 'Backup server' } }
+                { $_.Major -lt 13 } { $VbrManagedServers | Where-Object { $_.Type -eq 'Local' } }
+                default { $VbrManagedServers | Where-Object { $_.Description -eq 'Backup server' } }
             }
-            if (($VbrVersion.Major -ge 13) -and (Get-VBRServer | Where-Object { $_.Description -eq 'Backup server' -and $_.Type -eq 'Linux' } )) {
+            if (($VbrVersion.Major -ge 13) -and ($VbrManagedServers | Where-Object { $_.Description -eq 'Backup server' -and $_.Type -eq 'Linux' } )) {
                 $VeeamVersion = @{
                     DisplayVersion = $VbrVersion
                 }
@@ -75,7 +75,7 @@ function Get-AbrVbrBackupServerInfo {
                                     }
                                 }
                             }
-                            $SecurityOptions = Get-VBRSecurityOptions
+
                             if ($CimSession) {
                                 try { $DomainJoined = Get-CimInstance -Class Win32_ComputerSystem -Property PartOfDomain -CimSession $CimSession } catch { 'Unknown' }
                             }
@@ -578,9 +578,6 @@ function Get-AbrVbrBackupServerInfo {
                     #---------------------------------------------------------------------------------------------#
                     try {
                         Write-PScriboMessage $LocalizedData.CollectingHA
-                        if ($VbrVersion.Major -ge 13) {
-                            $HACluster = try { Get-VBRHighAvailabilityCluster -WarningAction SilentlyContinue } catch { Out-Null }
-                        }
                         if ($HACluster) {
                             Section -Style Heading4 $LocalizedData.HAHeading {
                                 $OutObj = @()
@@ -650,10 +647,7 @@ function Get-AbrVbrBackupServerInfo {
                                 }
                                 if ($Options.EnableDiagrams -and ($VbrVersion -ge [version]'12.1')) {
                                     try {
-                                        if ($VbrVersion.Major -ge 13) {
-                                            $HACluster = try { Get-VBRHighAvailabilityCluster -WarningAction SilentlyContinue } catch { Out-Null }
-                                        }
-                                        if ($HAClusterCheck) {
+                                        if ($HACluster) {
                                             try {
                                                 $Graph = Get-AbrVbrDiagrammer -DiagramType 'Backup-to-HACluster' -DiagramOutput base64
                                             } catch {

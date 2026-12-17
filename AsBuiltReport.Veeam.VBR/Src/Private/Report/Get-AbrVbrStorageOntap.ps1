@@ -27,7 +27,7 @@ function Get-AbrVbrStorageOntap {
     }
 
     process {
-        if ($OntapHosts = Get-NetAppHost) {
+        if ($OntapHosts) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph $LocalizedData.Paragraph
                 BlankLine
@@ -37,7 +37,7 @@ function Get-AbrVbrStorageOntap {
                         Section -Style Heading4 $($OntapHost.Name) {
                             try {
 
-                                $UsedCred = Get-VBRCredentials | Where-Object { $_.Id -eq $OntapHost.Info.CredsId }
+                                $UsedCred = $BkCredentials | Where-Object { $_.Id -eq $OntapHost.Info.CredsId }
                                 $OntapOptions = [xml]$OntapHost.info.Options
                                 $inObj = [ordered] @{
                                     $LocalizedData.DNSName = switch (($OntapHost.Info.HostInstanceId).count) {
@@ -69,7 +69,7 @@ function Get-AbrVbrStorageOntap {
                                 $OutObj | Table @TableParams
                                 if ($InfoLevel.Storage.Ontap -ge 2) {
                                     try {
-                                        $OntapVols = Get-NetAppVolume -Host $OntapHost
+                                        $OntapVols = $OntapVolumesByHost[$OntapHost.Name]
                                         if ($OntapVols) {
                                             Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.VolumesSubHeading {
                                                 $OutObj = @()

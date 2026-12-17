@@ -28,13 +28,13 @@ function Get-AbrVbrFileToTape {
 
     process {
         try {
-            if ($TBkjobs = Get-VBRTapeJob | Where-Object { $_.Type -eq 'FileToTape' } | Sort-Object -Property Name) {
+            if ($TBkjobsFilter = $TBkjobs | Where-Object { $_.Type -eq 'FileToTape' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    if ($TBkjobs) {
-                        foreach ($TBkjob in $TBkjobs) {
+                    if ($TBkjobsFilter) {
+                        foreach ($TBkjob in $TBkjobsFilter) {
                             Section -Style Heading4 $($TBkjob.Name) {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.BackupsInformation {
                                     $OutObj = @()
@@ -87,13 +87,24 @@ function Get-AbrVbrFileToTape {
                                             foreach ($File in $TBkjob.Object) {
                                                 try {
 
-                                                    $inObj = [ordered] @{
-                                                        $LocalizedData.Name = $File.Server.Name
-                                                        $LocalizedData.Type = $File.Server.Type
-                                                        $LocalizedData.SelectionType = $File.SelectionType
-                                                        $LocalizedData.Path = $File.Path
-                                                        $LocalizedData.IncludeFilter = $File.IncludeMask
-                                                        $LocalizedData.ExcludeFilter = $File.ExcludeMask
+                                                    if ($File.Server.Type -in @('AmazonS3Server', 'AzureBlobServer', 'S3CompatibleServer')) {
+                                                        $inObj = [ordered] @{
+                                                            $LocalizedData.Name = $File.Server.Account
+                                                            $LocalizedData.Type = $File.Server.Type
+                                                            $LocalizedData.IncludeFilter = $File.InclusionMask
+                                                            $LocalizedData.ExcludeFilter = $File.ExclusionMask
+                                                            IsRoot = $File.IsRoot
+                                                            IsObject = $File.IsObject
+                                                        }
+                                                    } else {
+                                                        $inObj = [ordered] @{
+                                                            $LocalizedData.Name = $File.Server.Name
+                                                            $LocalizedData.Type = $File.Server.Type
+                                                            $LocalizedData.SelectionType = $File.SelectionType
+                                                            $LocalizedData.Path = $File.Path
+                                                            $LocalizedData.IncludeFilter = $File.IncludeMask
+                                                            $LocalizedData.ExcludeFilter = $File.ExcludeMask
+                                                        }
                                                     }
                                                     $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                                 } catch {
@@ -105,9 +116,9 @@ function Get-AbrVbrFileToTape {
                                                     try {
 
                                                         $inObj2 = [ordered] @{
-                                                            $LocalizedData.Name = switch ((Get-VBRNDMPServer -Id $NDMP.ServerId).Name) {
-                                                                $Null { $LocalizedData.NdmpObject }
-                                                                default { (Get-VBRNDMPServer -Id $NDMP.ServerId).Name }
+                                                            $LocalizedData.Name = switch (($NDMPObjs | Where-Object { $_.Id -eq $NDMP.ServerId }).Name) {
+                                                                $Null { $NDMP.ServerId }
+                                                                default { ($NDMPObjs | Where-Object { $_.Id -eq $NDMP.ServerId }).Name }
                                                             }
                                                             $LocalizedData.Type = $LocalizedData.Ndmp
                                                             $LocalizedData.SelectionType = $LocalizedData.Directory
@@ -146,7 +157,7 @@ function Get-AbrVbrFileToTape {
                                                     $inObj = [ordered] @{
                                                         $LocalizedData.Name = $BackupMediaPool.Name
                                                         $LocalizedData.PoolType = $BackupMediaPool.Type
-                                                        $LocalizedData.TapeCount = (Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).count
+                                                        $LocalizedData.TapeCount = ($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.Id }).count
                                                         $LocalizedData.Capacity = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $BackupMediaPool.Capacity
                                                         $LocalizedData.Remaining = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $BackupMediaPool.FreeSpace
                                                         $LocalizedData.IsWorm = $BackupMediaPool.Worm
@@ -197,7 +208,7 @@ function Get-AbrVbrFileToTape {
                                                     $inObj = [ordered] @{
                                                         $LocalizedData.Name = $BackupMediaPool.Name
                                                         $LocalizedData.PoolType = $BackupMediaPool.Type
-                                                        $LocalizedData.TapeCount = (Get-VBRTapeMedium -MediaPool $BackupMediaPool.Name).count
+                                                        $LocalizedData.TapeCount = ($TapeMedium | Where-Object { $_.MediaPoolId -eq $BackupMediaPool.Id }).count
                                                         $LocalizedData.Capacity = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $BackupMediaPool.Capacity
                                                         $LocalizedData.Remaining = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $BackupMediaPool.FreeSpace
                                                         $LocalizedData.IsWorm = $BackupMediaPool.Worm

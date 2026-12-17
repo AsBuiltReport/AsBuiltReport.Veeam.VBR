@@ -30,23 +30,7 @@ function Get-AbrVbrInventorySummary {
         try {
             $OutObj = @()
             try {
-                $vCenter = Get-VBRServer | Where-Object { $_.Type -eq 'VC' }
-                $ESXi = Get-VBRServer | Where-Object { $_.Type -eq 'ESXi' }
-                $HvCluster = Get-VBRServer | Where-Object { $_.Type -eq 'HvCluster' }
-                $HvServer = Get-VBRServer | Where-Object { $_.Type -eq 'HvServer' }
-                $ProtectionGroups = try {
-                    Get-VBRProtectionGroup | Sort-Object -Property Name
-                } catch {
-                    Write-PScriboMessage -IsWarning "Physical Infrastructure Inventory Summary Cmdlet: $($_.Exception.Message)"
-                }
-                if ($VbrVersion -lt [version]'12.1') {
-                    $Shares = Get-VBRNASServer -WarningAction SilentlyContinue
-                } else {
-                    $FileServers = Get-VBRUnstructuredServer | Where-Object { $_.Type -eq 'FileServer' }
-                    $NASFillers = Get-VBRUnstructuredServer | Where-Object { $_.Type -eq 'SANSMB' }
-                    $FileShares = Get-VBRUnstructuredServer | Where-Object { $_.Type -eq 'SMB' -or $_.Type -eq 'NFS' }
-                    $ObjectStorage = Get-VBRUnstructuredServer | Where-Object { $_.Type -eq 'AzureBlobServer' -or $_.Type -eq 'AmazonS3Server' -or $_.Type -eq 'S3CompatibleServer' }
-                }
+
                 $inObj = [ordered] @{
                     $LocalizedData.vCenterServers = ($vCenter | Measure-Object).Count
                     $LocalizedData.ESXiServers = ($ESXi | Measure-Object).Count

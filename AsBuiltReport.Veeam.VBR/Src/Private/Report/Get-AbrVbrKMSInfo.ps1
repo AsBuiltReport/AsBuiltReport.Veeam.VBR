@@ -28,7 +28,7 @@ function Get-AbrVbrKMSInfo {
 
     process {
         try {
-            if ($KMSServers = Get-VBRKMSServer | Sort-Object -Property Name) {
+            if ($KMSServers) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

@@ -28,7 +28,7 @@ function Get-AbrVbrBackupCopyjob {
 
     process {
         try {
-            if ($BkCopyjobs = Get-VBRBackupCopyJob -WarningAction SilentlyContinue) {
+            if ($BkCopyjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

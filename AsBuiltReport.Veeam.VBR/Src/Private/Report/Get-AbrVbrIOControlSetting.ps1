@@ -29,7 +29,8 @@ function Get-AbrVbrIOControlSetting {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.Edition -in @('EnterprisePlus', 'Enterprise') -and $_.Status -ne 'Expired' }) {
-                if ($StorageLatencyControls = Get-VBRStorageLatencyControlOptions) {
+                if ($StorageLatencyControlOptions) {
+                    $StorageLatencyControls = $StorageLatencyControlOptions
                     Section -Style Heading4 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
@@ -64,7 +65,7 @@ function Get-AbrVbrIOControlSetting {
                         #                          Per Datastore Latency Control Options                              #
                         #---------------------------------------------------------------------------------------------#
                         try {
-                            $StorageLatencyControls = Get-VBRAdvancedLatencyOptions
+                            $StorageLatencyControls = $AdvancedLatencyOptions
                             if (($VbrLicenses | Where-Object { $_.Edition -eq 'EnterprisePlus' }) -and $StorageLatencyControls) {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.SubHeading {
                                     $OutObj = @()

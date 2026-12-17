@@ -28,36 +28,36 @@ function Get-AbrVbrConfigurationBackupSetting {
 
     process {
         try {
-            if ($BackupSettings = Get-VBRConfigurationBackupJob | Sort-Object -Property Name) {
+            if ($ConfigurationBackupJob) {
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        if ($BackupSettings.ScheduleOptions.Type -like 'Daily') {
-                            $ScheduleOptions = $LocalizedData.DailyScheduleTemplate -f $BackupSettings.ScheduleOptions.DailyOptions.Type, $BackupSettings.ScheduleOptions.DailyOptions.Period, $BackupSettings.ScheduleOptions.DailyOptions.DayOfWeek
-                        } elseif ($BackupSettings.ScheduleOptions.Type -like 'Monthly') {
-                            $ScheduleOptions = $LocalizedData.MonthlyScheduleTemplate -f $BackupSettings.ScheduleOptions.MonthlyOptions.Period, $BackupSettings.ScheduleOptions.MonthlyOptions.DayNumberInMonth, $BackupSettings.ScheduleOptions.MonthlyOptions.DayOfWeek, $BackupSettings.ScheduleOptions.MonthlyOptions.DayOfMonth
+                        if ($ConfigurationBackupJob.ScheduleOptions.Type -like 'Daily') {
+                            $ScheduleOptions = $LocalizedData.DailyScheduleTemplate -f $ConfigurationBackupJob.ScheduleOptions.DailyOptions.Type, $ConfigurationBackupJob.ScheduleOptions.DailyOptions.Period, $ConfigurationBackupJob.ScheduleOptions.DailyOptions.DayOfWeek
+                        } elseif ($ConfigurationBackupJob.ScheduleOptions.Type -like 'Monthly') {
+                            $ScheduleOptions = $LocalizedData.MonthlyScheduleTemplate -f $ConfigurationBackupJob.ScheduleOptions.MonthlyOptions.Period, $ConfigurationBackupJob.ScheduleOptions.MonthlyOptions.DayNumberInMonth, $ConfigurationBackupJob.ScheduleOptions.MonthlyOptions.DayOfWeek, $ConfigurationBackupJob.ScheduleOptions.MonthlyOptions.DayOfMonth
                         }
                         $inObj = [ordered] @{
-                            $LocalizedData.Name = $BackupSettings.Name
-                            $LocalizedData.RunJobAutomatically = $BackupSettings.ScheduleOptions.Enabled
-                            $LocalizedData.ScheduleType = $BackupSettings.ScheduleOptions.Type
+                            $LocalizedData.Name = $ConfigurationBackupJob.Name
+                            $LocalizedData.RunJobAutomatically = $ConfigurationBackupJob.ScheduleOptions.Enabled
+                            $LocalizedData.ScheduleType = $ConfigurationBackupJob.ScheduleOptions.Type
                             $LocalizedData.ScheduleOptions = $ScheduleOptions
-                            $LocalizedData.RestorePointsToKeep = $BackupSettings.RestorePointsToKeep
-                            $LocalizedData.EncryptionEnabled = $BackupSettings.EncryptionOptions
-                            $LocalizedData.EncryptionKey = $BackupSettings.EncryptionOptions.Key.Description
-                            $LocalizedData.AdditionalAddress = $BackupSettings.NotificationOptions.AdditionalAddress
-                            $LocalizedData.EmailSubject = $BackupSettings.NotificationOptions.NotificationSubject
-                            $LocalizedData.NotifyOn = switch ($BackupSettings.NotificationOptions.EnableAdditionalNotification) {
+                            $LocalizedData.RestorePointsToKeep = $ConfigurationBackupJob.RestorePointsToKeep
+                            $LocalizedData.EncryptionEnabled = $ConfigurationBackupJob.EncryptionOptions
+                            $LocalizedData.EncryptionKey = $ConfigurationBackupJob.EncryptionOptions.Key.Description
+                            $LocalizedData.AdditionalAddress = $ConfigurationBackupJob.NotificationOptions.AdditionalAddress
+                            $LocalizedData.EmailSubject = $ConfigurationBackupJob.NotificationOptions.NotificationSubject
+                            $LocalizedData.NotifyOn = switch ($ConfigurationBackupJob.NotificationOptions.EnableAdditionalNotification) {
                                 '' { '--'; break }
                                 $Null { '--'; break }
-                                default { $LocalizedData.NotifyOnTemplate -f $BackupSettings.NotificationOptions.NotifyOnSuccess, $BackupSettings.NotificationOptions.NotifyOnWarning, $BackupSettings.NotificationOptions.NotifyOnError, $BackupSettings.NotificationOptions.NotifyOnLastRetryOnly }
+                                default { $LocalizedData.NotifyOnTemplate -f $ConfigurationBackupJob.NotificationOptions.NotifyOnSuccess, $ConfigurationBackupJob.NotificationOptions.NotifyOnWarning, $ConfigurationBackupJob.NotificationOptions.NotifyOnError, $ConfigurationBackupJob.NotificationOptions.NotifyOnLastRetryOnly }
                             }
-                            $LocalizedData.NextRun = $BackupSettings.NextRun
-                            $LocalizedData.Target = $BackupSettings.Target
-                            $LocalizedData.Enabled = $BackupSettings.Enabled
-                            $LocalizedData.LastResult = $BackupSettings.LastResult
+                            $LocalizedData.NextRun = $ConfigurationBackupJob.NextRun
+                            $LocalizedData.Target = $ConfigurationBackupJob.Target
+                            $LocalizedData.Enabled = $ConfigurationBackupJob.Enabled
+                            $LocalizedData.LastResult = $ConfigurationBackupJob.LastResult
                         }
                         $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                     } catch {

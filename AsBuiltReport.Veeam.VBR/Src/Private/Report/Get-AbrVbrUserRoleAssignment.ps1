@@ -33,7 +33,7 @@ function Get-AbrVbrUserRoleAssignment {
                 BlankLine
                 $OutObj = @()
                 try {
-                    $RoleAssignments = Get-VBRUserRoleAssignment
+                    $RoleAssignments = $UserRoleAssignments
                     foreach ($RoleAssignment in $RoleAssignments) {
 
                         $inObj = [ordered] @{

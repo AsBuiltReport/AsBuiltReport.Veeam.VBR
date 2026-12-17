@@ -37,7 +37,7 @@ function Get-AbrVbrSecurityCompliance {
                     # Capture scanner results
                     $SecurityCompliances = switch ($VbrVersion) {
                         { $_.Major -ge 13 } {
-                            Get-VBRSecurityComplianceAnalyzerResults -ErrorAction SilentlyContinue -WarningAction SilentlyContinue -InformationAction SilentlyContinue
+                            $SecurityComplianceAnalyzerResults
                         }
                         default {
                             [Veeam.Backup.DBManager.CDBManager]::Instance.BestPractices.GetAll()

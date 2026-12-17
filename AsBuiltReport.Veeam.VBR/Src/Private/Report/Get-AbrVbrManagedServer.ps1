@@ -28,12 +28,12 @@ function Get-AbrVbrManagedServer {
 
     process {
         try {
-            if ($ManagedServers = Get-VBRServer) {
+            if ($VbrManagedServers) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($ManagedServer in $ManagedServers) {
+                    foreach ($ManagedServer in $VbrManagedServers) {
                         try {
 
                             $inObj = [ordered] @{

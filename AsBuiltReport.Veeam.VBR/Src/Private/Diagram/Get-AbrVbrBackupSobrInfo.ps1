@@ -20,12 +20,11 @@ function Get-AbrBackupSobrInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Scale-Out Backup Repository information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Scale-Out Backup Repository information from $($VBRBackupServer)."
         try {
-            $Sobrs = Get-VBRBackupRepository -ScaleOut
             $SobrInfo = @()
-            if ($Sobrs) {
-                foreach ($Sobr in $Sobrs) {
+            if ($BkRepositoriesScaleOuts) {
+                foreach ($Sobr in $BkRepositoriesScaleOuts) {
                     $SobrRows = @{
                         'Placement Policy' = $Sobr.PolicyType
                         'Encryption Enabled' = ConvertTo-TextYN $Sobr.EncryptionEnabled

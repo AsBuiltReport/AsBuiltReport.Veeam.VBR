@@ -28,7 +28,7 @@ function Get-AbrVbrCDPPolicyConf {
 
     process {
         try {
-            if ($CDPPolicies = Get-VBRCDPPolicy -ErrorAction SilentlyContinue | Sort-Object -Property Name) {
+            if ($CDPPolicies) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

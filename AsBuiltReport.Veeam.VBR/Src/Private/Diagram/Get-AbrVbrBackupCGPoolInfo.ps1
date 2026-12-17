@@ -19,12 +19,12 @@ function Get-AbrBackupCGPoolInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Gateway Pool information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Gateway Pool information from $($VBRBackupServer)."
         try {
 
             $BackupCGPoolsInfo = @()
-            if ($CloudObjects = Get-VBRCloudGatewayPool | Sort-Object -Property Name) {
-                foreach ($CloudObject in $CloudObjects) {
+            if ($CloudGatewayPool) {
+                foreach ($CloudObject in $CloudGatewayPool) {
 
                     $TempBackupCGPoolsInfo = [PSCustomObject]@{
                         Name = $CloudObject.Name

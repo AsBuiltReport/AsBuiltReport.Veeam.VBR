@@ -28,7 +28,7 @@ function Get-AbrVbrVirtualInfrastructure {
 
     process {
         try {
-            if ($VbrServer = Get-VBRServer) {
+            if ($VbrManagedServers) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
@@ -36,11 +36,11 @@ function Get-AbrVbrVirtualInfrastructure {
                     #                            VMware vSphere information Section                               #
                     #---------------------------------------------------------------------------------------------#
                     try {
-                        if ($VbrServer | Where-Object { $_.Type -eq 'VC' -or $_.Type -eq 'ESXi' }) {
+                        if ($VbrManagedServers | Where-Object { $_.Type -eq 'VC' -or $_.Type -eq 'ESXi' }) {
                             Section -Style Heading4 $LocalizedData.VMwareHeading {
                                 Paragraph $LocalizedData.VMwareParagraph
                                 BlankLine
-                                $InventObjs = $VbrServer | Where-Object { $_.Type -eq 'VC' }
+                                $InventObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'VC' }
                                 if ($InventObjs) {
                                     Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.VCenterHeading {
                                         $OutObj = @()
@@ -75,7 +75,7 @@ function Get-AbrVbrVirtualInfrastructure {
                                 #                            VMware Esxi information Section                                  #
                                 #---------------------------------------------------------------------------------------------#
                                 try {
-                                    $InventObjs = $VbrServer | Where-Object { $_.Type -eq 'ESXi' }
+                                    $InventObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'ESXi' }
                                     if ($InventObjs) {
                                         Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.EsxiHostHeading {
                                             $OutObj = @()
@@ -122,9 +122,9 @@ function Get-AbrVbrVirtualInfrastructure {
                     #                         Microsoft Hyper-V Cluster information Section                       #
                     #---------------------------------------------------------------------------------------------#
                     try {
-                        if ($VbrServer | Where-Object { $_.Type -eq 'HvCluster' -or $_.Type -eq 'HvServer' }) {
+                        if ($VbrManagedServers | Where-Object { $_.Type -eq 'HvCluster' -or $_.Type -eq 'HvServer' }) {
                             Section -Style Heading4 $LocalizedData.HyperVHeading {
-                                $InventObjs = $VbrServer | Where-Object { $_.Type -eq 'HvCluster' }
+                                $InventObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'HvCluster' }
                                 if ($InventObjs) {
                                     Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.HyperVClustersHeading {
                                         $OutObj = @()
@@ -159,7 +159,7 @@ function Get-AbrVbrVirtualInfrastructure {
                                 #                         Microsoft Hyper-V Host information Section                          #
                                 #---------------------------------------------------------------------------------------------#
                                 try {
-                                    $InventObjs = $VbrServer | Where-Object { $_.Type -eq 'HvServer' }
+                                    $InventObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'HvServer' }
                                     if ($InventObjs) {
                                         Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.HyperVHostHeading {
                                             $OutObj = @()

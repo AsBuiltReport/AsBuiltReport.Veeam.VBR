@@ -30,12 +30,6 @@ function Get-AbrVbrTapeInfraSummary {
         try {
             $OutObj = @()
             try {
-                $TapeServer = Get-VBRTapeServer
-                $TapeLibrary = Get-VBRTapeLibrary
-                $TapeMediaPool = Get-VBRTapeMediaPool
-                $TapeVault = Get-VBRTapeVault
-                $TapeDrive = Get-VBRTapeDrive
-                $TapeMedium = Get-VBRTapeMedium
                 $inObj = [ordered] @{
                     $LocalizedData.TapeServers = $TapeServer.Count
                     $LocalizedData.TapeLibrary = $TapeLibrary.Count

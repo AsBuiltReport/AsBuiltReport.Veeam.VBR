@@ -26,16 +26,16 @@ function Get-AbrVbrBackupsRPSummary {
 
     process {
         try {
-            $BackupJobs = Get-VBRBackup | Sort-Object -Property Name
-            $BackupJobs += Get-VBRTapeBackup -WarningAction SilentlyContinue | Sort-Object -Property Name
+            $BackupJobsFilter = $BackupJobs
+            $BackupJobsFilter += $TapeBackupJobs
 
-            if ($BackupJobs) {
+            if ($BackupJobsFilter) {
                 Write-PScriboMessage $LocalizedData.Collecting
                 $RestorePointInfo = @()
-                foreach ($BackupJob in $BackupJobs) {
-                    if ($BackupJobRestorePoints = Get-VBRRestorePoint -Backup $BackupJob) {
+                foreach ($BackupJob in $BackupJobsFilter) {
+                    if ($BkJobRestorePoints = $BackupJobRestorePoints | Where-Object { $_.BackupId -eq $BackupJob.Id }) {
                         try {
-                            if ($FullRP = $BackupJobRestorePoints | Where-Object { $_.Type -eq 'Full' -and -not $_.IsCorrupted -and $_.CompletionTimeUtc -gt $_.CreationTimeUTC }) {
+                            if ($FullRP = $BkJobRestorePoints | Where-Object { $_.Type -eq 'Full' -and -not $_.IsCorrupted -and $_.CompletionTimeUtc -gt $_.CreationTimeUTC }) {
                                 try {
                                     $FullDuration = Get-TimeDurationSum -InputObject $FullRP -StartTime 'CreationTimeUTC' -EndTime 'CompletionTimeUtc'
                                     $FullDurationAvg = Get-TimeDuration -TimeSpan ([timespan]::fromseconds(($FullDuration / $FullRP.Count)))
@@ -46,7 +46,7 @@ function Get-AbrVbrBackupsRPSummary {
                                 $FullDurationAvg = $LocalizedData.NA
                             }
 
-                            if ($IncrementRP = $BackupJobRestorePoints | Where-Object { $_.Type -eq 'Increment' -and -not $_.IsCorrupted -and $_.CompletionTimeUtc -gt $_.CreationTimeUTC } ) {
+                            if ($IncrementRP = $BkJobRestorePoints | Where-Object { $_.Type -eq 'Increment' -and -not $_.IsCorrupted -and $_.CompletionTimeUtc -gt $_.CreationTimeUTC } ) {
                                 try {
                                     $IncrementDuration = Get-TimeDurationSum -InputObject $IncrementRP -StartTime 'CreationTimeUTC' -EndTime 'CompletionTimeUtc'
                                     $IncrementDurationAvg = Get-TimeDuration -TimeSpan ([timespan]::fromseconds(($IncrementDuration / $IncrementRP.Count)))
@@ -59,10 +59,10 @@ function Get-AbrVbrBackupsRPSummary {
 
                             $inObj = [ordered] @{
                                 $LocalizedData.JobName = $BackupJob.Name
-                                $LocalizedData.OldestBackup = $BackupJobRestorePoints[0].CreationTimeUTC
-                                $LocalizedData.NewestBackup = $BackupJobRestorePoints[-1].CreationTimeUTC
-                                $LocalizedData.FullCount = ($BackupJobRestorePoints | Where-Object { $_.Type -eq 'Full' }).Count
-                                $LocalizedData.IncrementCount = ($BackupJobRestorePoints | Where-Object { $_.Type -eq 'Increment' }).Count
+                                $LocalizedData.OldestBackup = $BkJobRestorePoints[0].CreationTimeUTC
+                                $LocalizedData.NewestBackup = $BkJobRestorePoints[-1].CreationTimeUTC
+                                $LocalizedData.FullCount = ($BkJobRestorePoints | Where-Object { $_.Type -eq 'Full' }).Count
+                                $LocalizedData.IncrementCount = ($BkJobRestorePoints | Where-Object { $_.Type -eq 'Increment' }).Count
                                 $LocalizedData.AverageFullDuration = $FullDurationAvg
                                 $LocalizedData.AverageIncrementDuration = $IncrementDurationAvg
                             }

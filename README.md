@@ -19,6 +19,11 @@
         <img src="https://img.shields.io/github/contributors/AsBuiltReport/AsBuiltReport.Veeam.VBR.svg?color=012456"/></a>
 </p>
 
+> [!WARNING]
+> This community-maintained project is currently seeking a maintainer to help sustain ongoing development, address issues, review contributions, and keep compatibility with current Veeam Backup & Replication releases.
+>
+> Maintainers and contributors can help by reporting issues, submitting pull requests, improving documentation, and testing new releases. This project has no sponsorship or direct support from Veeam, its employees, or any of its affiliates.
+
 #### Community Maintained Project
 
 This project is maintained by the community and is not sponsored by Veeam, its employees, or any affiliates.
@@ -50,11 +55,10 @@ Below are the instructions on how to install, configure, and generate a Veeam VB
 The Veeam VBR As Built Report supports the following Veeam Backup & Replication versions:
 
 - Veeam Backup & Replication v12+ (Standard, Enterprise & Enterprise Plus Edition)
-- Veeam Backup & Replication <=v13.1 (Windows and Linux Appliance)
+- Veeam Backup & Replication v13+ (Windows and Linux Appliance)
 
 ## <img src="https://raw.githubusercontent.com/AsBuiltReport/.github/main/assets/section-icons/unsupported-versions.svg" alt="" width="24" height="24" align="top"> Unsupported Versions
 
-- Veeam Backup & Replication v13.2 is not supported. Compatibility with this version is not guaranteed, and any issues related to v13.2 will not be addressed.
 - Veeam Backup & Replication v11 and earlier are no longer supported. Compatibility with these versions is not guaranteed, and any issues related to versions prior to v12 will not be addressed.
 - Community Edition is not supported
 

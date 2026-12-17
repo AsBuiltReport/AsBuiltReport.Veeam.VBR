@@ -28,7 +28,7 @@ function Get-AbrVbrTapeMediaPool {
 
     process {
         try {
-            if ($PoolObjs = Get-VBRTapeMediaPool) {
+            if ($TapeMediaPool) {
                 #---------------------------------------------------------------------------------------------#
                 #                            Tape Media Pools Section                                         #
                 #---------------------------------------------------------------------------------------------#
@@ -37,11 +37,11 @@ function Get-AbrVbrTapeMediaPool {
                     BlankLine
                     $OutObj = @()
                     try {
-                        foreach ($PoolObj in $PoolObjs) {
+                        foreach ($PoolObj in $TapeMediaPool) {
                             try {
                                 if ($PoolObj.Type -ne 'Custom') {
-                                    $Capacity = ((Get-VBRTapeMedium -MediaPool $PoolObj.Name).Capacity | Measure-Object -Sum).Sum
-                                    $FreeSpace = ((Get-VBRTapeMedium -MediaPool $PoolObj.Name).Free | Measure-Object -Sum).Sum
+                                    $Capacity = (($TapeMedium | Where-Object { $_.Name -eq $PoolObj.Name }).Capacity | Measure-Object -Sum).Sum
+                                    $FreeSpace = (($TapeMedium | Where-Object { $_.Name -eq $PoolObj.Name }).Free | Measure-Object -Sum).Sum
                                 } else {
                                     $Capacity = $PoolObj.Capacity
                                     $FreeSpace = $PoolObj.FreeSpace
@@ -50,10 +50,10 @@ function Get-AbrVbrTapeMediaPool {
                                 $inObj = [ordered] @{
                                     $LocalizedData.Name = $PoolObj.Name
                                     $LocalizedData.Type = $PoolObj.Type
-                                    $LocalizedData.TapeCount = ((Get-VBRTapeMediaPool -Id $PoolObj.Id).Medium).count
+                                    $LocalizedData.TapeCount = (($TapeMediaPool | Where-Object { $_.id -eq $PoolObj.Id }).Medium).count
                                     $LocalizedData.TotalSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $Capacity
                                     $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $FreeSpace
-                                    $LocalizedData.TapeLibrary = ($PoolObj.GlobalOptions.LibraryId | ForEach-Object { Get-VBRTapeLibrary -Id $_ }).Name
+                                    $LocalizedData.TapeLibrary = ($TapeLibrary | Where-Object { $_.Id -in $PoolObj.GlobalOptions.LibraryId.Guid }).Name
                                 }
 
                                 $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
@@ -82,9 +82,9 @@ function Get-AbrVbrTapeMediaPool {
                 Write-PScriboMessage ($LocalizedData.InfoLevel -f $InfoLevel.Tape.MediaPool)
                 if ($InfoLevel.Tape.MediaPool -ge 2) {
                     Write-PScriboMessage $LocalizedData.DiscoveringPerPool
-                    if ($PoolObjs) {
+                    if ($TapeMediaPool) {
                         Section -Style Heading3 $LocalizedData.ConfigHeading {
-                            foreach ($PoolObj in ($PoolObjs | Where-Object { $_.Type -eq 'Gfs' -or $_.Type -eq 'Custom' } | Sort-Object -Property 'Name')) {
+                            foreach ($PoolObj in ($TapeMediaPool | Where-Object { $_.Type -eq 'Gfs' -or $_.Type -eq 'Custom' } | Sort-Object -Property 'Name')) {
                                 Write-PScriboMessage ($LocalizedData.DiscoveringPool -f $PoolObj.Name)
                                 #---------------------------------------------------------------------------------------------#
                                 #                            Tape Media Pools - Tape Library Sub-Section                      #
@@ -94,12 +94,12 @@ function Get-AbrVbrTapeMediaPool {
                                         Section -ExcludeFromTOC -Style NOTOCHeading5 $LocalizedData.TapeLibrarySection {
                                             Write-PScriboMessage ($LocalizedData.DiscoveringTapeLibrary -f $PoolObj.Name)
                                             $OutObj = @()
-                                            foreach ($TapeLibrary in $PoolObj.GlobalOptions.LibraryId) {
+                                            foreach ($TL in $PoolObj.GlobalOptions.LibraryId) {
                                                 try {
-                                                    if ($TapeLibraryObj = Get-VBRTapeLibrary -Id $TapeLibrary.Guid) {
+                                                    if ($TapeLibraryObj = $TapeLibrary | Where-Object { $_.Id -eq $TL.Guid } ) {
                                                         if ($PoolObj.Type -ne 'Custom') {
-                                                            $Capacity = ((Get-VBRTapeMedium -MediaPool $PoolObj.Id | Where-Object { $_.LibraryId -eq $TapeLibrary.Guid }).Capacity | Measure-Object -Sum).Sum
-                                                            $FreeSpace = ((Get-VBRTapeMedium -MediaPool $PoolObj.Id | Where-Object { $_.LibraryId -eq $TapeLibrary.Guid }).Free | Measure-Object -Sum).Sum
+                                                            $Capacity = (($TapeMedium | Where-Object { $_.MediaPoolId -eq $PoolObj.Id -and $_.LibraryId -eq $TL.Guid }).Capacity | Measure-Object -Sum).Sum
+                                                            $FreeSpace = (($TapeMedium | Where-Object { $_.MediaPoolId -eq $PoolObj.Id -and $_.LibraryId -eq $TL.Guid }).Free | Measure-Object -Sum).Sum
                                                         } else {
                                                             $Capacity = $PoolObj.Capacity
                                                             $FreeSpace = $PoolObj.FreeSpace
@@ -117,7 +117,7 @@ function Get-AbrVbrTapeMediaPool {
                                                             $LocalizedData.Model = $TapeLibraryObj.Model
                                                             $LocalizedData.Drives = $TapeDrives -join ', '
                                                             $LocalizedData.Slots = $TapeLibraryObj.Slots
-                                                            $LocalizedData.TapeCount = ((Get-VBRTapeMediaPool -Id $PoolObj.Id).Medium).count
+                                                            $LocalizedData.TapeCount = (($TapeMediaPool | Where-Object { $_.Id -eq $PoolObj.Id }).Medium).count
                                                             $LocalizedData.TotalSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $Capacity
                                                             $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $FreeSpace
                                                             $LocalizedData.AddTapeFromFreePool = $PoolObj.MoveFromFreePool
@@ -176,28 +176,28 @@ function Get-AbrVbrTapeMediaPool {
                                                         #                          Tape Media Pools - Tape Medium Sub-Section                         #
                                                         #---------------------------------------------------------------------------------------------#
                                                         try {
-                                                            if ($TapeMediums = Get-VBRTapeMedium -MediaPool $PoolObj.Id | Where-Object { $_.LibraryId -eq $TapeLibraryObj.Id }) {
+                                                            if ($TapeMediums = $TapeMedium | Where-Object { $_.MediaPoolId -eq $PoolObj.Id -and $_.LibraryId -eq $TapeLibraryObj.Id }) {
                                                                 Section -ExcludeFromTOC -Style NOTOCHeading6 $LocalizedData.TapeMediums {
                                                                     $OutObj = @()
                                                                     if ($TapeMediums) {
-                                                                        foreach ($TapeMedium in $TapeMediums) {
+                                                                        foreach ($TM in $TapeMediums) {
                                                                             try {
 
                                                                                 $inObj = [ordered] @{
-                                                                                    $LocalizedData.Name = $TapeMedium.Name
-                                                                                    $LocalizedData.IsWorm = $TapeMedium.IsWorm
-                                                                                    $LocalizedData.TotalSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $TapeMedium.Capacity
-                                                                                    $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $TapeMedium.Free
-                                                                                    $LocalizedData.TapeLibrary = switch ($TapeMedium.LibraryId) {
+                                                                                    $LocalizedData.Name = $TM.Name
+                                                                                    $LocalizedData.IsWorm = $TM.IsWorm
+                                                                                    $LocalizedData.TotalSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $TM.Capacity
+                                                                                    $LocalizedData.FreeSpace = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $TM.Free
+                                                                                    $LocalizedData.TapeLibrary = switch ($TM.LibraryId) {
                                                                                         $Null { '--' }
                                                                                         '00000000-0000-0000-0000-000000000000' { $LocalizedData.Unknown }
-                                                                                        default { (Get-VBRTapeLibrary -Id $TapeMedium.LibraryId).Name }
+                                                                                        default { ($TapeLibrary | Where-Object { $_.Id -eq $TM.LibraryId }).Name }
                                                                                     }
                                                                                 }
 
                                                                                 $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                                                             } catch {
-                                                                                Write-PScriboMessage -IsWarning "Tape Medium $($TapeMedium.Name) Table: $($_.Exception.Message)"
+                                                                                Write-PScriboMessage -IsWarning "Tape Medium $($TM.Name) Table: $($_.Exception.Message)"
                                                                             }
                                                                         }
 
@@ -353,7 +353,7 @@ function Get-AbrVbrTapeMediaPool {
                                             }
 
                                             if ($PoolObj.EncryptionOptions.Enabled) {
-                                                $inobj.add($LocalizedData.EncryptionPassword, (Get-VBREncryptionKey | Where-Object { $_.Id -eq $PoolObj.EncryptionOptions.Key.Id }).Description)
+                                                $inobj.add($LocalizedData.EncryptionPassword, ($BkEncryptionKey | Where-Object { $_.Id -eq $PoolObj.EncryptionOptions.Key.Id }).Description)
                                             }
 
                                             $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)

@@ -28,8 +28,6 @@ function Get-AbrVbrReplInfraSummary {
     process {
         try {
             $OutObj = @()
-            $Replicas = Get-VBRReplica
-            $FailOverPlans = Get-VBRFailoverPlan
             $inObj = [ordered] @{
                 $LocalizedData.Replicas = $Replicas.Count
                 $LocalizedData.FailoverPlans = $FailOverPlans.Count

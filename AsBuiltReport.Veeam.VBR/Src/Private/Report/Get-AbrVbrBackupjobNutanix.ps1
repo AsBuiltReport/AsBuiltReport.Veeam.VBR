@@ -28,12 +28,12 @@ function Get-AbrVbrBackupjobNutanix {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -like '*Nutanix*' } | Sort-Object -Property Name) {
+            if ($NtxBkjobs = $Bkjobs | Where-Object { $_.TypeToString -like '*Nutanix*' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $NtxBkjobs) {
                         try {
 
                             $inObj = [ordered] @{
@@ -52,7 +52,7 @@ function Get-AbrVbrBackupjobNutanix {
                             }
                             $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                         } catch {
-                            Write-PScriboMessage -IsWarning "Nutanix Backup Jobs $($SBkjob.Name) Section: $($_.Exception.Message)"
+                            Write-PScriboMessage -IsWarning "Nutanix Backup Jobs $($NtxBkjob.Name) Section: $($_.Exception.Message)"
                         }
                     }
 

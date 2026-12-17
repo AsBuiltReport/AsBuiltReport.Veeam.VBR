@@ -19,16 +19,12 @@ function Get-AbrBackupRepoInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Backup Repository information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Backup Repository information from $($VBRBackupServer)."
         try {
-            [Array]$BackupRepos = Get-VBRBackupRepository
-            [Array]$ScaleOuts = Get-VBRBackupRepository -ScaleOut
-            $ViBackupProxy = Get-VBRViProxy
-            $HvBackupProxy = Get-VBRHvProxy
-
+            [Array]$BackupRepos = $BkRepositories | Where-Object { $_.Type -ne 'SanSnapshotOnly' } | Sort-Object -Property Name
+            [Array]$ScaleOuts = $BkRepositoriesScaleOuts
             if ($ScaleOuts) {
-                $Extents = Get-VBRRepositoryExtent -Repository $ScaleOuts
-                $BackupRepos += $Extents.Repository
+                $BackupRepos += $BkRepositoriesExtents.Repository
             }
             $BackupRepoInfo = @()
             if ($BackupRepos) {

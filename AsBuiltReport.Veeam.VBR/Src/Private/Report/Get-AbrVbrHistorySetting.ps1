@@ -28,7 +28,8 @@ function Get-AbrVbrHistorySetting {
 
     process {
         try {
-            if ($HistorySettings = Get-VBRHistoryOptions) {
+            if ($HistoryOptions) {
+                $HistorySettings = $HistoryOptions
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

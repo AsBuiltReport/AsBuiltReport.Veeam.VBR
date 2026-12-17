@@ -27,7 +27,7 @@ function Get-AbrVbrAgentBackupjob {
 
     process {
         try {
-            if ($ABkjobs = Get-VBRComputerBackupJob) {
+            if ($ABkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

@@ -28,7 +28,7 @@ function Get-AbrVbrBackupServerCertificate {
 
     process {
         try {
-            if ($TLSSettings = Get-VBRBackupServerCertificate) {
+            if ($TLSSettings) {
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

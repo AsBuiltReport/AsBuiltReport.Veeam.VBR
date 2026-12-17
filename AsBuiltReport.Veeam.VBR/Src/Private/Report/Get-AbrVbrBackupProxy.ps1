@@ -28,18 +28,18 @@ function Get-AbrVbrBackupProxy {
 
     process {
         try {
-            if (((Get-VBRViProxy).count -gt 0) -or ((Get-VBRHvProxy).count -gt 0)) {
+            if ((($ViBackupProxies).count -gt 0) -or (($HvBackupProxies).count -gt 0)) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
-                    if ($BackupProxies = Get-VBRViProxy | Sort-Object -Property Name) {
+                    if ($ViBackupProxies) {
                         Section -Style Heading4 $LocalizedData.VMwareHeading {
                             $OutObj = @()
                             try {
                                 if ($InfoLevel.Infrastructure.Proxy -eq 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $ViBackupProxies) {
 
                                         $inObj = [ordered] @{
                                             $LocalizedData.Name = $BackupProxy.Name
@@ -118,7 +118,7 @@ function Get-AbrVbrBackupProxy {
                                 Write-PScriboMessage "Hardware Inventory Status set as $($Options.EnableHardwareInventory)."
                                 if ($Options.EnableHardwareInventory) {
                                     Write-PScriboMessage 'Collecting Hardware/Software Inventory Summary.'
-                                    if ($BackupProxies = Get-VBRViProxy | Where-Object { $_.Host.Type -eq 'Windows' } | Sort-Object -Property Name) {
+                                    if ($BackupProxies = $ViBackupProxies | Where-Object { $_.Host.Type -eq 'Windows' } | Sort-Object -Property Name) {
                                         $vSphereVBProxyObj = foreach ($BackupProxy in $BackupProxies) {
                                             if ($ClientOSVersion -eq 'Win32NT') {
                                                 if (Test-WSMan -Credential $Credential -Authentication $Options.PSDefaultAuthentication -ComputerName $BackupProxy.Host.Name -ErrorAction SilentlyContinue) {
@@ -394,7 +394,7 @@ function Get-AbrVbrBackupProxy {
                                     if ($InfoLevel.Infrastructure.Proxy -ge 1 -and $Options.EnableHardwareInventory) {
                                         Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                         Write-PScriboMessage 'Collecting Veeam Services Information.'
-                                        $BackupProxies = Get-VBRViProxy | Where-Object { $_.Host.Type -eq 'Windows' } | Sort-Object -Property Name
+                                        $BackupProxies = $ViBackupProxies | Where-Object { $_.Host.Type -eq 'Windows' } | Sort-Object -Property Name
                                         foreach ($BackupProxy in $BackupProxies) {
                                             if ($ClientOSVersion -eq 'Win32NT') {
                                                 if (Test-WSMan -Credential $Credential -Authentication $Options.PSDefaultAuthentication -ComputerName $BackupProxy.Host.Name -ErrorAction SilentlyContinue) {
@@ -477,16 +477,16 @@ function Get-AbrVbrBackupProxy {
                         }
                     }
                     #---------------------------------------------------------------------------------------------#
-                    #                       Hyper-V Backup Prxy information Section                               #
+                    #                       Hyper-V Backup Proxy information Section                               #
                     #---------------------------------------------------------------------------------------------#
                     try {
-                        if ($BackupProxies = Get-VBRHvProxy | Sort-Object -Property Name) {
+                        if ($HvBackupProxies) {
                             Section -Style Heading4 $LocalizedData.HyperVHeading {
                                 $OutObj = @()
                                 if ($InfoLevel.Infrastructure.Proxy -eq 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $HvBackupProxies) {
                                         try {
 
                                             $inObj = [ordered] @{
@@ -569,8 +569,8 @@ function Get-AbrVbrBackupProxy {
                                     if ($Options.EnableHardwareInventory) {
                                         Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                         Write-PScriboMessage 'Collecting Hardware/Software Inventory Summary.'
-                                        if ($BackupProxies = Get-VBRHvProxy | Sort-Object -Property Name) {
-                                            $HyperVBProxyObj = foreach ($BackupProxy in $BackupProxies) {
+                                        if ($HvBackupProxies) {
+                                            $HyperVBProxyObj = foreach ($BackupProxy in $HvBackupProxies) {
                                                 if ($ClientOSVersion -eq 'Win32NT') {
                                                     if (Test-WSMan -Credential $Credential -Authentication $Options.PSDefaultAuthentication -ComputerName $BackupProxy.Host.Name -ErrorAction SilentlyContinue) {
                                                         try {
@@ -850,8 +850,7 @@ function Get-AbrVbrBackupProxy {
                                         if ($InfoLevel.Infrastructure.Proxy -ge 1 -and ($Options.EnableHardwareInventory)) {
                                             Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                             Write-PScriboMessage 'Collecting Veeam Service Information.'
-                                            $BackupProxies = Get-VBRHvProxy | Sort-Object -Property Name
-                                            foreach ($BackupProxy in $BackupProxies) {
+                                            foreach ($BackupProxy in $HvBackupProxies) {
                                                 if ($ClientOSVersion -eq 'Win32NT') {
 
                                                     if (Test-WSMan -Credential $Credential -Authentication $Options.PSDefaultAuthentication -ComputerName $BackupProxy.Host.Name -ErrorAction SilentlyContinue) {
@@ -939,13 +938,13 @@ function Get-AbrVbrBackupProxy {
                     #                       NAS / File Proxy information Section                               #
                     #---------------------------------------------------------------------------------------------#
                     try {
-                        if ($BackupProxies = Get-VBRComputerFileProxyServer | Sort-Object -Property Name) {
+                        if ($NasBackupProxies) {
                             Section -Style Heading4 $LocalizedData.NASHeading {
                                 $OutObj = @()
                                 if ($InfoLevel.Infrastructure.Proxy -eq 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $NasBackupProxies) {
                                         try {
 
                                             $inObj = [ordered] @{
@@ -988,13 +987,13 @@ function Get-AbrVbrBackupProxy {
                     #                       CDP Proxy information Section                               #
                     #---------------------------------------------------------------------------------------------#
                     try {
-                        if ($BackupProxies = Get-VBRCDPProxy | Sort-Object -Property Name) {
+                        if ($CDPBackupProxies) {
                             Section -Style Heading4 $LocalizedData.CDPHeading {
                                 $OutObj = @()
                                 if ($InfoLevel.Infrastructure.Proxy -eq 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $CDPBackupProxies) {
                                         try {
 
                                             $inObj = [ordered] @{

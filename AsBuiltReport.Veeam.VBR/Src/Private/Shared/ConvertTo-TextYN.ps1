@@ -42,17 +42,20 @@ function ConvertTo-TextYN {
     #>
     [OutputType([String])]
     param (
-        [Parameter (
+        [Parameter(
             Position = 0,
             Mandatory)]
+        [AllowNull()]
         [AllowEmptyString()]
         [string] $TEXT
     )
 
+    if ($null -eq $TEXT -or $TEXT -in @('', ' ')) {
+        '--'
+        return
+    }
+
     switch ($TEXT) {
-        '' { '--'; break }
-        ' ' { '--'; break }
-        $Null { '--'; break }
         'True' { 'Yes'; break }
         'False' { 'No'; break }
         default { $TEXT }

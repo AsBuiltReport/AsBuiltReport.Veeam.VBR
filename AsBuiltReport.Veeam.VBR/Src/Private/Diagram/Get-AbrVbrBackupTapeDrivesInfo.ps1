@@ -16,16 +16,16 @@ function Get-AbrBackupTapeDrivesInfo {
     [OutputType([System.Object[]])]
 
     param (
-        [string] $TapeLibrary
+        [string] $TapeLibraryObj
     )
 
     process {
-        Write-PScriboMessage "Collecting Tape Drives information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Tape Drives information from $($VBRBackupServer)."
         try {
 
-            if ($TapeLibrary) {
-                $TapeDrives = Get-VBRTapeDrive -Library $TapeLibrary
-            } else { $TapeDrives = Get-VBRTapeDrive }
+            if ($TapeLibraryObj) {
+                $TapeDrives = $TapeDrive | Where-Object { $_.LibraryId -eq $TapeLibraryObj.id }
+            } else { $TapeDrives = $TapeDrive }
 
             $BackupTapeDriveInfo = @()
             if ($TapeDrives) {

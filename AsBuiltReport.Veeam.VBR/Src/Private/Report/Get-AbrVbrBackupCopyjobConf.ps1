@@ -28,12 +28,12 @@ function Get-AbrVbrBackupCopyjobConf {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRBackupCopyJob -WarningAction SilentlyContinue | Sort-Object -Property Name) {
+            if ($BkCopyjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $BkCopyjobs) {
                         try {
                             Section -Style Heading4 $($Bkjob.Name) {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.CommonInformation {
@@ -51,7 +51,7 @@ function Get-AbrVbrBackupCopyjobConf {
                                                 $LocalizedData.NextRun = $Bkjob.NextRun
                                                 $LocalizedData.IncludeDBTransactionLogBackup = $Bkjob.TransactionLogCopyEnabled
                                                 $LocalizedData.Description = $Bkjob.Description
-                                                $LocalizedData.ModifiedBy = (Get-VBRJob -WarningAction SilentlyContinue -ErrorAction SilentlyContinue | Where-Object { $_.id -eq $Bkjob.Id }).Info.CommonInfo.ModifiedBy.FullName
+                                                $LocalizedData.ModifiedBy = ($Bkjobs | Where-Object { $_.id -eq $Bkjob.Id }).Info.CommonInfo.ModifiedBy.FullName
                                             }
                                             $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
                                         } catch {

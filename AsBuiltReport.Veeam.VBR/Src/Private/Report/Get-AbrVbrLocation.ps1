@@ -28,7 +28,7 @@ function Get-AbrVbrLocation {
 
     process {
         try {
-            if ($Locations = Get-VBRLocation) {
+            if ($Locations) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

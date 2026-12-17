@@ -27,19 +27,19 @@ function Get-AbrVbrRepljobHyperV {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' } | Sort-Object -Property Name) {
+            if ($RepBkjobs = $Bkjobs | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        foreach ($VMcount in $Bkjobs) {
+                        foreach ($VMcount in $RepBkjobs) {
                             try {
 
                                 $inObj = [ordered] @{
                                     $LocalizedData.Name = $VMcount.Name
                                     $LocalizedData.CreationTime = $VMcount.CreationTime
-                                    $LocalizedData.VmCount = try { (Get-VBRReplica | Where-Object { $_.JobName -eq $VMcount.Name }).VMcount } catch { Out-Null }
+                                    $LocalizedData.VmCount = try { ($Replicas | Where-Object { $_.JobName -eq $VMcount.Name }).VMcount } catch { Out-Null }
                                 }
                                 $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                             } catch {
@@ -60,13 +60,13 @@ function Get-AbrVbrRepljobHyperV {
                         Write-PScriboMessage -IsWarning "Hyper-V Replication Jobs Configuration Section: $($_.Exception.Message)"
                     }
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $RepBkjobs) {
                         try {
                             Section -Style Heading4 $($Bkjob.Name) {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.SectionCommonInfo {
                                     $OutObj = @()
                                     try {
-                                        $CommonInfos = (Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' }).Info
+                                        $CommonInfos = ($Bkjobs | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' }).Info
                                         foreach ($CommonInfo in $CommonInfos) {
                                             try {
 
@@ -281,8 +281,8 @@ function Get-AbrVbrRepljobHyperV {
                                         $inObj = [ordered] @{
                                             $LocalizedData.ReplicaMetadataRepo = switch ($Bkjob.info.TargetRepositoryId) {
                                                 '00000000-0000-0000-0000-000000000000' { $Bkjob.TargetDir }
-                                                { $Null -eq (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { (Get-VBRBackupRepository -ScaleOut | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
-                                                default { (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                                { $Null -eq ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { ($BkRepositoriesScaleOuts | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                                default { ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
                                             }
                                             $LocalizedData.ReplicaNameSuffix = $Bkjob.Options.HvReplicaTargetOptions.ReplicaNameSuffix
                                             $RetainString = $Retains
@@ -372,7 +372,7 @@ function Get-AbrVbrRepljobHyperV {
                                                         $LocalizedData.EnabledBackupFileEncryption = $Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled
                                                         $LocalizedData.EncryptionKey = switch ($Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled) {
                                                             $false { 'None' }
-                                                            default { (Get-VBREncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
+                                                            default { ($BkEncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
                                                         }
                                                     }
                                                     $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
@@ -655,13 +655,13 @@ function Get-AbrVbrRepljobHyperV {
                                                     $LocalizedData.ResourceType = ($Bkjob.GetHvOijs() | Where-Object { $_.Name -eq $VSSObj.Name -and ($_.Type -eq 'Include' -or $_.Type -eq 'VssChild') }).Object.Type
                                                     $LocalizedData.IgnoreErrors = $VSSObj.VssOptions.IgnoreErrors
                                                     $LocalizedData.GuestProxyAutoDetect = $VSSObj.VssOptions.GuestProxyAutoDetect
-                                                    $LocalizedData.DefaultCredential = switch ((Get-VBRCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid }).count) {
+                                                    $LocalizedData.DefaultCredential = switch (($BkCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid }).count) {
                                                         0 { 'None' }
-                                                        default { Get-VBRCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid } }
+                                                        default { $BkCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid } }
                                                     }
                                                     $LocalizedData.ObjectCredential = switch ($VSSObj.VssOptions.WinCredsId.Guid) {
                                                         '00000000-0000-0000-0000-000000000000' { 'Default Credential' }
-                                                        default { Get-VBRCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.WinCredsId.Guid } }
+                                                        default { $BkCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.WinCredsId.Guid } }
                                                     }
                                                     $LocalizedData.ApplicationProcessing = $VSSObj.VssOptions.VssSnapshotOptions.ApplicationProcessingEnabled
                                                     $LocalizedData.TransactionLogs = switch ($VSSObj.VssOptions.VssSnapshotOptions.IsCopyOnly) {
@@ -694,7 +694,7 @@ function Get-AbrVbrRepljobHyperV {
                                                         }
                                                         $SysdbaCredsId = switch ($VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId) {
                                                             '00000000-0000-0000-0000-000000000000' { 'Guest OS Credential' }
-                                                            default { (Get-VBRCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId }).Description }
+                                                            default { ($BkCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId }).Description }
                                                         }
                                                         $RetainLogBackups = switch ($VSSObj.VssOptions.OracleBackupOptions.UseDbBackupRetention) {
                                                             'True' { 'Until the corresponding image-level backup is deleted' }

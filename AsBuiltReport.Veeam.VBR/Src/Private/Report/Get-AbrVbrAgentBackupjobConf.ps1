@@ -28,7 +28,7 @@ function Get-AbrVbrAgentBackupjobConf {
 
     process {
         try {
-            if ($ABkjobs = Get-VBRComputerBackupJob | Sort-Object -Property Name) {
+            if ($ABkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
@@ -492,7 +492,7 @@ function Get-AbrVbrAgentBackupjobConf {
                                                         $LocalizedData.enabledBackupFileEncryption = $ABkjob.StorageOptions.EncryptionEnabled
                                                         $LocalizedData.encryptionKey = switch ($ABkjob.StorageOptions.EncryptionEnabled) {
                                                             $false { $LocalizedData.none }
-                                                            default { (Get-VBREncryptionKey | Where-Object { $_.id -eq $ABkjob.StorageOptions.EncryptionKey.Id }).Description }
+                                                            default { ($BkEncryptionKey | Where-Object { $_.id -eq $ABkjob.StorageOptions.EncryptionKey.Id }).Description }
                                                         }
                                                     }
                                                     $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)

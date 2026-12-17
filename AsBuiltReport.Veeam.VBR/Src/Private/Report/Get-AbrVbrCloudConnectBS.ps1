@@ -28,8 +28,8 @@ function Get-AbrVbrCloudConnectBS {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if (((Get-VBRCloudTenant).Resources.Repository).count -gt 0) {
-                    $CloudObjects = (Get-VBRCloudTenant).Resources
+                if ((($CloudTenants).Resources.Repository).count -gt 0) {
+                    $CloudObjects = ($CloudTenants).Resources
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
@@ -76,11 +76,10 @@ function Get-AbrVbrCloudConnectBS {
                                         }
                                         $OutObj | Table @TableParams
                                         try {
-                                            $CloudTenant = Get-VBRCloudTenant | Sort-Object -Property Name
                                             Section -ExcludeFromTOC -Style NOTOCHeading5 $LocalizedData.TenantUtilizationSubHeading {
                                                 $OutObj = @()
                                                 try {
-                                                    foreach ($Tenant in ($CloudTenant | Where-Object { $_.Resources.Repository.Name -eq $CloudObject.Name })) {
+                                                    foreach ($Tenant in ($CloudTenants | Where-Object { $_.Resources.Repository.Name -eq $CloudObject.Name })) {
 
                                                         foreach ($Storage in ($Tenant.Resources | Where-Object { $_.Repository.Name -eq $CloudObject.Name })) {
                                                             $inObj = [ordered] @{

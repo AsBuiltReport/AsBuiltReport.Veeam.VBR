@@ -20,29 +20,29 @@ function Get-AbrBackupTapeLibraryInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Tape Library information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Tape Library information from $($VBRBackupServer)."
         try {
 
             if ($TapeServer) {
-                $TapeLibraries = Get-VBRTapeLibrary -TapeServer $TapeServer
-            } else { $TapeLibraries = Get-VBRTapeLibrary }
+                $TapeLibraries = $TapeLibrary | Where-Object { $_.TapeServerId -eq $TapeServer.Id }
+            } else { $TapeLibraries = $TapeLibrary }
 
             $BackupTapelibraryInfo = @()
             if ($TapeLibraries) {
-                foreach ($TapeLibrary in $TapeLibraries) {
+                foreach ($TL in $TapeLibraries) {
 
                     $Rows = [ordered ]@{
                         Role = 'Tape Library'
-                        State = $TapeLibrary.State
-                        Type = $TapeLibrary.Type
+                        State = $TL.State
+                        Type = $TL.Type
                     }
 
 
                     $TempBackupTapelibraryInfo = [PSCustomObject]@{
-                        Name = "$((Remove-SpecialCharacter -String $TapeLibrary.Name -SpecialChars '\').toUpper())_$(Get-Random)"
-                        Label = Add-NodeIcon -Name "$((Remove-SpecialCharacter -String $TapeLibrary.Name.split('.')[0] -SpecialChars '\').toUpper())" -IconType 'VBR_Tape_Library' -Align 'Center' -Rows $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $MainGraphBGColor -CellBackgroundColor $MainGraphBGColor -FontColor $Fontcolor
-                        TapeServerId = $TapeLibrary.TapeServerId
-                        Id = $TapeLibrary.Id
+                        Name = "$((Remove-SpecialCharacter -String $TL.Name -SpecialChars '\').toUpper())_$(Get-Random)"
+                        Label = Add-NodeIcon -Name "$((Remove-SpecialCharacter -String $TL.Name.split('.')[0] -SpecialChars '\').toUpper())" -IconType 'VBR_Tape_Library' -Align 'Center' -Rows $Rows -ImagesObj $Images -IconDebug $IconDebug -FontSize 18 -FontBold -TableBackgroundColor $MainGraphBGColor -CellBackgroundColor $MainGraphBGColor -FontColor $Fontcolor
+                        TapeServerId = $TL.TapeServerId
+                        Id = $TL.Id
                     }
 
                     $BackupTapelibraryInfo += $TempBackupTapelibraryInfo
