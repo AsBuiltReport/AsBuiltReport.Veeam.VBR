@@ -30,12 +30,9 @@ function Get-AbrVbrStorageInfraSummary {
         try {
             $OutObj = @()
             try {
-                $OntapHosts = Get-NetAppHost
-                $IsilonHosts = Get-VBRIsilonHost
-                $IsilonVols = Get-VBRIsilonVolume
                 $inObj = [ordered] @{
                     $LocalizedData.NetAppOntapStorage = $OntapHosts.Count
-                    $LocalizedData.NetAppOntapVolumes = $OntapHosts.Count
+                    $LocalizedData.NetAppOntapVolumes = $OntapVolumes.Count
                     $LocalizedData.DellIsilonStorage = $IsilonHosts.Count
                     $LocalizedData.DellIsilonVolumes = $IsilonVols.Count
                 }

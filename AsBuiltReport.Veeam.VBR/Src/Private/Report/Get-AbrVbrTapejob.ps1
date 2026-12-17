@@ -28,7 +28,7 @@ function Get-AbrVbrTapejob {
 
     process {
         try {
-            if ($TBkjobs = Get-VBRTapeJob | Sort-Object -Property Name) {
+            if ($TBkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

@@ -31,11 +31,10 @@ function Get-AbrCDPProxyInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting CDP Proxy information from $($VBRServer)."
-        $Proxies = Get-VBRCDPProxy
+        Write-PScriboMessage "Collecting CDP Proxy information from $($VBRBackupServer)."
 
-        if ($Proxies) {
-            $ProxiesInfo = $Proxies | ForEach-Object {
+        if ($CDPBackupProxies) {
+            $ProxiesInfo = $CDPBackupProxies | ForEach-Object {
                 $inobj = [ordered] @{
                     'Enabled' = if ($_.IsEnabled) { 'Yes' } else { 'No' }
                     'Cache Size' = "$($_.CacheSize) $($_.CacheSizeUnit)"

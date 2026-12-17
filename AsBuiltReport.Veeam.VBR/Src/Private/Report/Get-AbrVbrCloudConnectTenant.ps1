@@ -29,7 +29,7 @@ function Get-AbrVbrCloudConnectTenant {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if ($CloudObjects = Get-VBRCloudTenant | Sort-Object -Property Name) {
+                if ($CloudObjects = $CloudTenants) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
@@ -264,7 +264,7 @@ function Get-AbrVbrCloudConnectTenant {
                                                                 try {
 
                                                                     $inObj = [ordered] @{
-                                                                        $LocalizedData.HardwarePlans = (Get-VBRCloudHardwarePlan | Where-Object { $_.SubscribedTenantId -contains $CloudObject.Id }).Name -join ', '
+                                                                        $LocalizedData.HardwarePlans = ($CloudHardwarePlan | Where-Object { $_.SubscribedTenantId -contains $CloudObject.Id }).Name -join ', '
                                                                         $LocalizedData.UseVeeamNetworkExtension = $CloudRepliRes.NetworkFailoverResourcesEnabled
                                                                     }
 
@@ -342,7 +342,7 @@ function Get-AbrVbrCloudConnectTenant {
                                                                         }
 
                                                                         if (-not $CloudObject.vCDReplicationResource.TenantNetworkAppliance) {
-                                                                            $inObj.add($LocalizedData.HardwarePlan, (Get-VBRCloudHardwarePlan -Id $TenantNetworkAppliance.HardwarePlanId).Name)
+                                                                            $inObj.add($LocalizedData.HardwarePlan, ($CloudHardwarePlan | Where-Object { $_.Id -eq $TenantNetworkAppliance.HardwarePlanId }).Name)
                                                                         }
 
                                                                         $inObj.add($LocalizedData.ProductionNetwork, $TenantNetworkAppliance.ProductionNetwork.Name)
@@ -377,7 +377,7 @@ function Get-AbrVbrCloudConnectTenant {
                                                     }
                                                 }
                                                 try {
-                                                    if ($CloudSubTenants = Get-VBRCloudSubTenant | Where-Object { $_.TenantId -eq $CloudObject.Id } | Sort-Object -Property Name) {
+                                                    if ($CloudSubTenantFiltered = $CloudSubTenants | Where-Object { $_.TenantId -eq $CloudObject.Id } | Sort-Object -Property Name) {
                                                         Section -ExcludeFromTOC -Style NOTOCHeading6 $LocalizedData.SubTenants {
                                                             $OutObj = @()
                                                             foreach ($CloudSubTenant in $CloudSubTenants) {

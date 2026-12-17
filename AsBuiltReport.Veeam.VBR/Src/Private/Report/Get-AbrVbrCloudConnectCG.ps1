@@ -29,13 +29,13 @@ function Get-AbrVbrCloudConnectCG {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if ($CloudObjects = Get-VBRCloudGateway | Sort-Object -Property Name) {
+                if ($CloudGateway) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
                         try {
                             $OutObj = @()
-                            foreach ($CloudObject in $CloudObjects) {
+                            foreach ($CloudObject in $CloudGateway) {
                                 try {
                                     $inObj = [ordered] @{
                                         $LocalizedData.Name = $CloudObject.Name
@@ -47,10 +47,9 @@ function Get-AbrVbrCloudConnectCG {
                                     }
 
                                     if ($InfoLevel.CloudConnect.CloudGateway -ge 2) {
-                                        $CloudGPObjects = Get-VBRCloudGatewayPool
-                                        $CGPool = switch ([string]::IsNullOrEmpty(($CloudGPObjects | Where-Object { $CloudObject.Name -in $_.CloudGateways.Name }).Name)) {
+                                        $CGPool = switch ([string]::IsNullOrEmpty(($CloudGatewayPool | Where-Object { $CloudObject.Name -in $_.CloudGateways.Name }).Name)) {
                                             $true { '--' }
-                                            $false { ($CloudGPObjects | Where-Object { $CloudObject.Name -in $_.CloudGateways.Name }).Name }
+                                            $false { ($CloudGatewayPool | Where-Object { $CloudObject.Name -in $_.CloudGateways.Name }).Name }
                                             default { '--' }
                                         }
                                         $inObj.add($LocalizedData.CloudGatewayPool, $CGPool)

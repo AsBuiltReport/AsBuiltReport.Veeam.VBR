@@ -27,11 +27,10 @@ function Get-AbrTapeServersInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Tape Servers information from $($VBRServer)."
-        $TapeServers = Get-VBRTapeServer | Sort-Object -Property Name
+        Write-PScriboMessage "Collecting Tape Servers information from $($VBRBackupServer)."
 
-        if ($TapeServers) {
-            $TapeServersInfo = $TapeServers | ForEach-Object {
+        if ($TapeServer) {
+            $TapeServersInfo = $TapeServer | ForEach-Object {
                 $inobj = [ordered] @{
                     'Is Available' = if ($_.IsAvailable) { 'Yes' } elseif (-not $_.IsAvailable) { 'No' } else { '--' }
                 }

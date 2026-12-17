@@ -21,11 +21,11 @@ function Get-AbrBackupCCPerTenantInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Connect per Tenant information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Connect per Tenant information from $($VBRBackupServer)."
         try {
 
             $BackupCCTenantInfo = @()
-            if ($CloudObject = Get-VBRCloudTenant -Name $TenantName) {
+            if ($CloudObject = $CloudTenants | Where-Object { $_.Name -eq $TenantName }) {
 
                 $AditionalInfo = [PSCustomObject] [ordered] @{
                     'Type' = switch ($CloudObject.Type) {
@@ -59,8 +59,8 @@ function Get-AbrBackupCCPerTenantInfo {
                     CloudGatewaySelectionType = $CloudObject.GatewaySelectionType
                     CloudGatewayPools = Get-AbrBackupCGPoolInfo | Where-Object { $_.Name -eq $CloudObject.GatewayPool }
                     CloudGatewayServers = & {
-                        $CloudGatewayPoolServers = (Get-VBRCloudGatewayPool).CloudGateways.Name
-                        $CloudGatewayServersNotInPool = Get-VBRCloudGateway | Where-Object { $_.Name -notin $CloudGatewayPoolServers }
+                        $CloudGatewayPoolServers = ($CloudGatewayPool).CloudGateways.Name
+                        $CloudGatewayServersNotInPool = $CloudGateway | Where-Object { $_.Name -notin $CloudGatewayPoolServers }
                         Get-AbrBackupCGServerInfo | Where-Object { $_.Name -in $CloudGatewayServersNotInPool.Name }
                     }
                     BackupResources = & {

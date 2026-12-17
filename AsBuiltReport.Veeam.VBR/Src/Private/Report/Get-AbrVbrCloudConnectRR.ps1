@@ -28,13 +28,13 @@ function Get-AbrVbrCloudConnectRR {
 
     process {
         if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-            if ($CloudObjects = Get-VBRCloudHardwarePlan | Sort-Object -Property Name) {
+            if ($CloudHardwarePlan) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     try {
                         $OutObj = @()
-                        foreach ($CloudObject in $CloudObjects) {
+                        foreach ($CloudObject in $CloudHardwarePlan) {
                             try {
 
                                 $inObj = [ordered] @{
@@ -104,7 +104,7 @@ function Get-AbrVbrCloudConnectRR {
                                                             $LocalizedData.NetworkCount = $CloudObject.NumberOfNetWithInternet + $CloudObject.NumberOfNetWithoutInternet
                                                             $LocalizedData.SubscribedTenant = switch ([string]::IsNullOrEmpty($CloudObject.SubscribedTenantId)) {
                                                                 $true { $LocalizedData.None }
-                                                                $false { ($CloudObject.SubscribedTenantId | ForEach-Object { Get-VBRCloudTenant -Id $_ }).Name -join ', ' }
+                                                                $false { ($CloudObject.SubscribedTenantId | ForEach-Object { $CloudTenants | Where-Object { $_.Id -eq $_ } }).Name -join ', ' }
                                                                 default { $LocalizedData.Unknown }
                                                             }
                                                             $LocalizedData.Description = $CloudObject.Description
@@ -199,7 +199,7 @@ function Get-AbrVbrCloudConnectRR {
                                                     Write-PScriboMessage -IsWarning "Network Quota $($CloudObject.Name) Section: $($_.Exception.Message)"
                                                 }
                                                 try {
-                                                    $Tenants = Get-VBRCloudTenant | Where-Object { $_.ReplicationResources.HardwarePlanOptions.HardwarePlanId -eq $CloudObject.Id }
+                                                    $Tenants = $CloudTenants | Where-Object { $_.ReplicationResources.HardwarePlanOptions.HardwarePlanId -eq $CloudObject.Id }
                                                     $TenantHardwarePlan = @()
                                                     foreach ($Tenant in $Tenants) {
                                                         $planOption = $Tenant.ReplicationResources.HardwarePlanOptions | Where-Object { $_.HardwarePlanId -eq $CloudObject.Id }

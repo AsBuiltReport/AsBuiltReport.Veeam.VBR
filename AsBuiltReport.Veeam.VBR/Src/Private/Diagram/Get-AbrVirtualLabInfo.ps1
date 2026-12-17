@@ -27,9 +27,7 @@ function Get-AbrVirtualLabInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting VirtualLab information from $($VBRServer)."
-        $VirtualLab = Get-VBRVirtualLab
-
+        Write-PScriboMessage "Collecting VirtualLab information from $($VBRBackupServer)."
         if ($VirtualLab) {
             $VirtualLabInfo = $VirtualLab | ForEach-Object {
                 $inobj = [ordered] @{

@@ -28,7 +28,7 @@ function Get-AbrVbrServiceProvider {
 
     process {
         try {
-            $CloudProviders = Get-VBRCloudProvider | Sort-Object -Property 'DNSName'
+            $CloudProviders = $ServiceProviders | Sort-Object -Property 'DNSName'
             if (($VbrLicenses | Where-Object { $_.Edition -in @('EnterprisePlus') }) -and $CloudProviders) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph

@@ -28,10 +28,10 @@ function Get-AbrVbrBackupjob {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -ne 'Windows Agent Backup' -and $_.TypeToString -ne 'Hyper-V Replication' -and $_.TypeToString -ne 'VMware Replication' } | Sort-Object -Property Name) {
+            if ($BkjobsFiltered = $Bkjobs | Where-Object { $_.TypeToString -ne 'Windows Agent Backup' -and $_.TypeToString -ne 'Hyper-V Replication' -and $_.TypeToString -ne 'VMware Replication' } | Sort-Object -Property Name) {
                 $Bkjobs += try { [Veeam.Backup.Core.CBackupJob]::GetAll() | Where-Object { $_.TypeToString -like '*Nutanix*' } | Sort-Object -Property 'Name' } catch { Out-Null }
                 $OutObj = @()
-                foreach ($Bkjob in $Bkjobs) {
+                foreach ($Bkjob in $BkjobsFiltered) {
                     try {
                         $inObj = [ordered] @{
                             $LocalizedData.Name = $Bkjob.Name
@@ -74,11 +74,11 @@ function Get-AbrVbrBackupjob {
                     if ($Bkjobs.info.LatestStatus) {
                         $Alljobs += $Bkjobs.info.LatestStatus
                     }
-                    if ((Get-VBRTapeJob -ErrorAction SilentlyContinue).LastResult) {
-                        $Alljobs += (Get-VBRTapeJob).LastResult
+                    if ($TBkjobs.LastResult) {
+                        $Alljobs += $TBkjobs.LastResult
                     }
-                    if ((Get-VBRSureBackupJob -ErrorAction SilentlyContinue).LastResult) {
-                        $Alljobs += (Get-VBRSureBackupJob -ErrorAction SilentlyContinue).LastResult
+                    if ($SBkjobs.LastResult) {
+                        $Alljobs += ($SBkjobs.LastResult)
                     }
 
                     $sampleData = [ordered]@{

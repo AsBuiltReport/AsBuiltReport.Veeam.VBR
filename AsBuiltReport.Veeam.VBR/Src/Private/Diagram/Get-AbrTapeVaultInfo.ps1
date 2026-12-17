@@ -27,11 +27,10 @@ function Get-AbrTapeVaultInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Tape Vault information from $($VBRServer)."
-        $TapeVaults = Get-VBRTapeVault | Sort-Object -Property Name
+        Write-PScriboMessage "Collecting Tape Vault information from $($VBRBackupServer)."
 
-        if ($TapeVaults) {
-            $TapeVaultsInfo = $TapeVaults | ForEach-Object {
+        if ($TapeVault) {
+            $TapeVaultsInfo = $TapeVault | ForEach-Object {
                 [PSCustomObject] @{
                     Name = $_.Name
                     AditionalInfo = [ordered] @{

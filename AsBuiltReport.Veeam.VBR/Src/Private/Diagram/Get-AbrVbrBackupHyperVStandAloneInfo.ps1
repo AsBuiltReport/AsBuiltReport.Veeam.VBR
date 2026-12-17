@@ -20,9 +20,9 @@ function Get-AbrBackupHyperVStandAloneInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting HyperV Standalone HyperVisor information from $($VBRServer)."
+        Write-PScriboMessage "Collecting HyperV Standalone HyperVisor information from $($VBRBackupServer)."
         try {
-            $HyObjs = Get-VBRServer | Where-Object { $_.Type -eq 'HvServer' -and $_.Parentid -eq '00000000-0000-0000-0000-000000000000' }
+            $HyObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'HvServer' -and $_.Parentid -eq '00000000-0000-0000-0000-000000000000' }
             $HyObjsInfo = @()
             if ($HyObjs) {
                 foreach ($HyObj in $HyObjs) {

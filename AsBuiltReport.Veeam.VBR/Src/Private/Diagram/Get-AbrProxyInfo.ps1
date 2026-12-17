@@ -25,8 +25,8 @@ function Get-AbrProxyInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting proxy information from $($VBRServer)."
-        $Proxies = @(Get-VBRViProxy) + @(Get-VBRHvProxy)
+        Write-PScriboMessage "Collecting proxy information from $($VBRBackupServer)."
+        $Proxies = @($ViBackupProxies) + @($HvBackupProxies)
 
         if ($Proxies) {
             $ProxiesInfo = $Proxies | ForEach-Object {

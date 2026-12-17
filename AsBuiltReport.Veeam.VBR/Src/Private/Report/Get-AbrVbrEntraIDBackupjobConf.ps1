@@ -28,12 +28,12 @@ function Get-AbrVbrEntraIDBackupjobConf {
 
     process {
         try {
-            if ($Bkjobs = Get-VBREntraIDTenantBackupJob | Sort-Object -Property 'Name') {
+            if ($EntraIDTenantBkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $EntraIDTenantBkjobs) {
                         try {
                             Section -Style Heading4 $($Bkjob.Name) {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.CommonInfoSection {
@@ -42,9 +42,9 @@ function Get-AbrVbrEntraIDBackupjobConf {
                                         try {
 
                                             $inObj = [ordered] @{
-                                                $LocalizedData.Name        = $Bkjob.Name
-                                                $LocalizedData.Id          = $Bkjob.Id
-                                                $LocalizedData.NextRun     = $Bkjob.ScheduleOptions.NextRun
+                                                $LocalizedData.Name = $Bkjob.Name
+                                                $LocalizedData.Id = $Bkjob.Id
+                                                $LocalizedData.NextRun = $Bkjob.ScheduleOptions.NextRun
                                                 $LocalizedData.Description = $Bkjob.Description
                                             }
                                             $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)

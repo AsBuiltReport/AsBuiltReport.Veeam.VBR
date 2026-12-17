@@ -28,7 +28,7 @@ function Get-AbrVbrReplReplica {
 
     process {
         try {
-            if ($Replicas = Get-VBRReplica | Sort-Object -Property VmName) {
+            if ($Replicas) {
                 if ($InfoLevel.Replication.Replica -eq 1) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph ($LocalizedData.Paragraph -f $VeeamBackupServer)
@@ -78,7 +78,7 @@ function Get-AbrVbrReplReplica {
                                             $LocalizedData.JobName = $Replica.JobName
                                             $LocalizedData.State = $VM.State
                                             $LocalizedData.Type = $Replica.TypeToString
-                                            $LocalizedData.RestorePoints = ($VM | Get-VBRRestorePoint).count
+                                            $LocalizedData.RestorePoints = ($BackupJobRestorePoints | Where-Object { $_.VmName -eq $VM.VmName }).count
                                             $LocalizedData.CreationTime = $Replica.CreationTime
 
                                         }

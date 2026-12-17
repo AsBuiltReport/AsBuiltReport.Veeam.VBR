@@ -28,11 +28,10 @@ function Get-AbrVbrBackupRepository {
 
     process {
         try {
-            [Array]$BackupRepos = Get-VBRBackupRepository | Where-Object { $_.Type -ne 'SanSnapshotOnly' } | Sort-Object -Property Name
-            [Array]$ScaleOuts = Get-VBRBackupRepository -ScaleOut | Sort-Object -Property Name
+            [Array]$BackupRepos = $BkRepositories | Where-Object { $_.Type -ne 'SanSnapshotOnly' } | Sort-Object -Property Name
+            [Array]$ScaleOuts = $BkRepositoriesScaleOuts
             if ($ScaleOuts) {
-                $Extents = Get-VBRRepositoryExtent -Repository $ScaleOuts | Sort-Object -Property Name
-                $BackupRepos += $Extents.Repository
+                $BackupRepos += $BkRepositoriesExtents.Repository
             }
             if ($BackupRepos) {
                 $OutObj = @()
@@ -182,7 +181,7 @@ function Get-AbrVbrBackupRepository {
                                                 }
 
                                                 if ($BackupRepo.Type -in @('AmazonS3Compatible', 'WasabiS3', 'GoogleCloudStorage')) {
-                                                    $inObj.Add($LocalizedData.MountServer, (Get-VBRServer | Where-Object { $_.id -eq $BackupRepo.MountHostId.Guid }).Name)
+                                                    $inObj.Add($LocalizedData.MountServer, ($VbrManagedServers | Where-Object { $_.id -eq $BackupRepo.MountHostId.Guid }).Name)
                                                 }
 
                                                 $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)

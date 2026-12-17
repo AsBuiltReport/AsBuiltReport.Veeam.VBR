@@ -28,12 +28,11 @@ function Get-AbrVbrCloudConnectStatus {
 
     process {
         if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-            if ($CloudConnectInfraStatus = Get-VBRCloudInfrastructureState) {
+            if ($CloudConnectInfraStatus) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     try {
-                        $CloudConnectInfraServiceStatus = Get-VBRCloudInfrastructureServiceState
                         $OutObj = @()
                         try {
 

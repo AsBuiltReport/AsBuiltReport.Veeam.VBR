@@ -22,10 +22,10 @@ function Get-AbrArchObjectRepoInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Archive Object Repository information from $($VBRServer)."
-        $ArchObjStorages = Get-VBRArchiveObjectStorageRepository | Sort-Object -Property Name
-        if ($ArchObjStorages) {
-            $ArchObjRepositoriesInfo = $ArchObjStorages | ForEach-Object {
+        if ($InfoLevel.Infrastructure.BR -eq 0) { return }
+        Write-PScriboMessage "Collecting Archive Object Repository information from $($VBRBackupServer)."
+        if ($BkObjectRepoArchives) {
+            $ArchObjRepositoriesInfo = $BkObjectRepoArchives | ForEach-Object {
                 $inobj = [ordered] @{
                     'Type' = $_.ArchiveType
                     'Gateway' = if (-not $_.UseGatewayServer) {

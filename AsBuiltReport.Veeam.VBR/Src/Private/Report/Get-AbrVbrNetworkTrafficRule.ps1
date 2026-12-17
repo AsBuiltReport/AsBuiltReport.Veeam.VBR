@@ -28,7 +28,8 @@ function Get-AbrVbrNetworkTrafficRule {
 
     process {
         try {
-            if ($TrafficOptions = Get-VBRNetworkTrafficRuleOptions) {
+            if ($NetworkTrafficRuleOptions) {
+                $TrafficOptions = $NetworkTrafficRuleOptions
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
@@ -50,7 +51,8 @@ function Get-AbrVbrNetworkTrafficRule {
                             $TableParams['Caption'] = "- $($TableParams.Name)"
                         }
                         $OutObj | Table @TableParams
-                        if ($TrafficRules = Get-VBRNetworkTrafficRule) {
+                        if ($NetworkTrafficRules) {
+                            $TrafficRules = $NetworkTrafficRules
                             Section -Style Heading5 $LocalizedData.TrafficRuleHeading {
                                 Paragraph $LocalizedData.TrafficRuleParagraph
                                 BlankLine
@@ -130,10 +132,10 @@ function Get-AbrVbrNetworkTrafficRule {
                                 #                                Preferred Networks                                           #
                                 #---------------------------------------------------------------------------------------------#
                                 try {
-                                    if ((Get-VBRPreferredNetwork).count -gt 0) {
+                                    if ($PreferredNetworks.count -gt 0) {
                                         Section -Style NOTOCHeading6 -ExcludeFromTOC $LocalizedData.PreferredNetworksHeading {
                                             $OutObj = @()
-                                            $PreferedNetworks = Get-VBRPreferredNetwork
+                                            $PreferedNetworks = $PreferredNetworks
                                             foreach ($PreferedNetwork in $PreferedNetworks) {
                                                 try {
 

@@ -28,13 +28,13 @@ function Get-AbrVbrScaleOutRepository {
 
     process {
         try {
-            if ($BackupRepos = Get-VBRBackupRepository -ScaleOut | Sort-Object -Property Name) {
+            if ($BkRepositoriesScaleOuts) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        foreach ($BackupRepo in $BackupRepos) {
+                        foreach ($BackupRepo in $BkRepositoriesScaleOuts) {
 
                             $inObj = [ordered] @{
                                 $LocalizedData.Name = $BackupRepo.Name
@@ -311,7 +311,7 @@ function Get-AbrVbrScaleOutRepository {
                             Write-PScriboMessage -IsWarning "ScaleOut Backup Repository Configuration Section: $($_.Exception.Message)"
                         }
                     }
-                    if ($Options.EnableDiagrams -and (Get-VBRBackupRepository -ScaleOut)) {
+                    if ($Options.EnableDiagrams -and $BkRepositoriesScaleOuts) {
                         try {
                             try {
                                 $Graph = Get-AbrVbrDiagrammer -DiagramType 'Backup-to-Sobr' -DiagramOutput base64

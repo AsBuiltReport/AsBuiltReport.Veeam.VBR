@@ -51,7 +51,7 @@ function Get-AbrServerConnection {
 
     process {
         Write-PScriboMessage 'Looking for existing Veeam server connection.'
-        $OpenConnection = (Get-VBRServerSession).Server
+        $OpenConnection = ($VbrSession).Server
 
         if ($OpenConnection -eq $System) {
             Write-PScriboMessage 'Existing Veeam server connection found.'
@@ -78,7 +78,7 @@ function Get-AbrServerConnection {
         }
 
         Write-PScriboMessage "Validating connection to $System."
-        $NewConnection = (Get-VBRServerSession).Server
+        $NewConnection = ($VbrSession).Server
         if ($null -eq $NewConnection) {
             throw "Failed to connect to Veeam Backup Server Host $($System):$($Port) with username $($Credential.USERNAME)"
         } else {

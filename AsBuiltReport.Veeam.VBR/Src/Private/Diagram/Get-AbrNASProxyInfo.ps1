@@ -31,8 +31,8 @@ function Get-AbrNASProxyInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting NAS Proxy information from $($VBRServer)."
-        $Proxies = Get-VBRNASProxyServer
+        Write-PScriboMessage "Collecting NAS Proxy information from $($VBRBackupServer)."
+        $Proxies = $NASProxyServers
 
         if ($Proxies) {
             $ProxiesInfo = $Proxies | ForEach-Object {

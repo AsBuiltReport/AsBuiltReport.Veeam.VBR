@@ -29,13 +29,13 @@ function Get-AbrVbrCloudConnectCert {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if ($CloudObjects = Get-VBRCloudGatewayCertificate) {
+                if ($CloudGatewayCertificate) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
                         try {
                             $OutObj = @()
-                            foreach ($CloudObject in $CloudObjects) {
+                            foreach ($CloudObject in $CloudGatewayCertificate) {
                                 try {
                                     $inObj = [ordered] @{
                                         $LocalizedData.Name = $CloudObject.DisplayName

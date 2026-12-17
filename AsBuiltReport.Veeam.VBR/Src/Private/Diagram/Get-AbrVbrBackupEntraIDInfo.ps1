@@ -20,12 +20,12 @@ function Get-AbrBackupEntraIDInfo {
 
     )
     process {
-        Write-PScriboMessage "Collecting Entra ID information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Entra ID information from $($VBRBackupServer)."
         try {
-            $EntraIDs = Get-VBREntraIDTenant
+            if ($InfoLevel.Inventory.EntraID -eq 0) { return }
             $EntraIDInfo = @()
-            if ($EntraIDs) {
-                foreach ($EntraID in $EntraIDs) {
+            if ($EntraIDObjs) {
+                foreach ($EntraID in $EntraIDObjs) {
 
                     $Rows = @{
                         Region = $EntraID.Region

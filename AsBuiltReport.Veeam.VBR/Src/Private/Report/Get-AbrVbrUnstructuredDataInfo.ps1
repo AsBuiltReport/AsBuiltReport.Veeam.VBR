@@ -27,7 +27,7 @@ function Get-AbrVbrUnstructuredDataInfo {
     }
 
     process {
-        if ($ShareObjs = Get-VBRUnstructuredServer) {
+        if ($ShareObjs) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph ($LocalizedData.Paragraph -f $VeeamBackupServer)
                 $OutObj = @()

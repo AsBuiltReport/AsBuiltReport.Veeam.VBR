@@ -28,12 +28,12 @@ function Get-AbrVbrObjectRepository {
 
     process {
         try {
-            if ($ObjectRepos = Get-VBRObjectStorageRepository | Sort-Object -Property Name) {
+            if ($BkObjectStorageRepo) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($ObjectRepo in $ObjectRepos) {
+                    foreach ($ObjectRepo in $BkObjectStorageRepo) {
                         if ($Null -ne $ObjectRepo.ConnectionType) {
                             try {
 
@@ -183,11 +183,11 @@ function Get-AbrVbrObjectRepository {
                 #                            Archive Object Storage Repository Section                        #
                 #---------------------------------------------------------------------------------------------#
                 try {
-                    if ($ObjectRepoArchives = Get-VBRArchiveObjectStorageRepository | Sort-Object -Property Name) {
+                    if ($BkObjectRepoArchives) {
                         Section -Style Heading3 $LocalizedData.ArchiveHeading {
                             Paragraph $LocalizedData.ArchiveParagraph
                             BlankLine
-                            foreach ($ObjectRepoArchive in $ObjectRepoArchives) {
+                            foreach ($ObjectRepoArchive in $BkObjectRepoArchives) {
                                 try {
                                     Section -Style NOTOCHeading4 -ExcludeFromTOC "$($ObjectRepoArchive.Name)" {
                                         $OutObj = @()

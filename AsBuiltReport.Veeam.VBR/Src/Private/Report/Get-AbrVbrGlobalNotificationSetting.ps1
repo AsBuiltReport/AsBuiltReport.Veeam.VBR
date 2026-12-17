@@ -28,7 +28,8 @@ function Get-AbrVbrGlobalNotificationSetting {
 
     process {
         try {
-            if ($GlobalNotifications = Get-VBRGlobalNotificationOptions) {
+            if ($GlobalNotificationOptions) {
+                $GlobalNotifications = $GlobalNotificationOptions
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine

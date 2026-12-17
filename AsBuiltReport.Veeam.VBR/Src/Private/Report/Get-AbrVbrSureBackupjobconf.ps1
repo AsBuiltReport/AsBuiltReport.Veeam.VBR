@@ -28,7 +28,7 @@ function Get-AbrVbrSureBackupjobconf {
 
     process {
         try {
-            if ($SBkjobs = Get-VBRSureBackupJob | Sort-Object -Property Name) {
+            if ($SBkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
@@ -91,11 +91,11 @@ function Get-AbrVbrSureBackupjobconf {
                                                 $LocalizedData.PhysicalHost = $SBkjob.VirtualLab.Server.Name
                                                 $LocalizedData.PhysicalHostVersion = $SBkjob.VirtualLab.Server.Info.Info
                                             }
-                                            if ($SBkjob.VirtualLab.Platform -eq 'HyperV' -and (Get-VBRHvVirtualLabConfiguration)) {
-                                                $inObj.add($LocalizedData.Destination, (Get-VBRHvVirtualLabConfiguration -Id $SBkjob.VirtualLab.Id).Path)
+                                            if ($SBkjob.VirtualLab.Platform -eq 'HyperV' -and $SBkHvVLC) {
+                                                $inObj.add($LocalizedData.Destination, ($SBkHvVLC | Where-Object { $_.Id -eq $SBkjob.VirtualLab.Id }).Path)
                                             }
                                             if ($SBkjob.VirtualLab.Platform -eq 'VMWare') {
-                                                $inObj.add($LocalizedData.Datastore, (Get-VBRViVirtualLabConfiguration -Id $SBkjob.VirtualLab.Id).CacheDatastore)
+                                                $inObj.add($LocalizedData.Datastore, ($SBkViVLC | Where-Object { $_.Id -eq $SBkjob.VirtualLab.Id }).CacheDatastore)
                                             }
                                             $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
 
@@ -306,7 +306,7 @@ function Get-AbrVbrSureBackupjobconf {
                                             } elseif ($SBkjob.ScheduleOptions.Type -eq 'AfterJob') {
                                                 $Schedule = switch ($SBkjob.ScheduleOptions.AfterJobId) {
                                                     $Null { 'Unknown' }
-                                                    default { " After Job: $((Get-VBRJob -WarningAction SilentlyContinue | Where-Object {$_.Id -eq $SBkjob.ScheduleOptions.AfterJobId}).Name)" }
+                                                    default { " After Job: $(($Bkjobs | Where-Object {$_.Id -eq $SBkjob.ScheduleOptions.AfterJobId}).Name)" }
                                                 }
                                             } elseif ($TBkjob.ScheduleOptions.Type -eq 'AfterNewBackup') {
                                                 $Schedule = 'After New Backup File Appears'

@@ -26,8 +26,7 @@ function Get-AbrServiceProviderInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Service Provider information from $($VBRServer)."
-        $ServiceProviders = Get-VBRCloudProvider | Sort-Object -Property 'DNSName'
+        Write-PScriboMessage "Collecting Service Provider information from $($VBRBackupServer)."
 
         if ($ServiceProviders) {
             $ServiceProvidersInfo = $ServiceProviders | ForEach-Object {

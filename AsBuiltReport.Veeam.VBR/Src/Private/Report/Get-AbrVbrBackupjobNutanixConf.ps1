@@ -28,13 +28,13 @@ function Get-AbrVbrBackupjobNutanixConf {
 
     process {
         try {
-            if ($Bkjobs = Get-VBRJob -WarningAction SilentlyContinue | Where-Object { $_.TypeToString -like '*Nutanix*' } | Sort-Object -Property Name) {
+            if ($NtxBkjobs = $Bkjobs | Where-Object { $_.TypeToString -like '*Nutanix*' } | Sort-Object -Property Name) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        if ($VMcounts = Get-VBRBackup | Where-Object { $_.TypeToString -like 'Nutanix' }) {
+                        if ($VMcounts = $BackupJobs | Where-Object { $_.TypeToString -like 'Nutanix' }) {
                             foreach ($VMcount in $VMcounts) {
                                 try {
 
@@ -63,7 +63,7 @@ function Get-AbrVbrBackupjobNutanixConf {
                         Write-PScriboMessage -IsWarning $_.Exception.Message
                     }
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $NtxBkjobs) {
                         try {
                             Section -Style Heading4 $($Bkjob.Name) {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.CommonInformation {
@@ -155,14 +155,14 @@ function Get-AbrVbrBackupjobNutanixConf {
                                             foreach ($LinkedRepository in $Bkjob.LinkedRepositories.LinkedRepositoryId) {
                                                 try {
 
-                                                    if ($Repo = Get-VBRBackupRepository | Where-Object { $_.Id -eq $LinkedRepository }) {
+                                                    if ($Repo = $BkRepositories | Where-Object { $_.Id -eq $LinkedRepository }) {
                                                         $inObj = [ordered] @{
                                                             $LocalizedData.Name = $Repo.Name
                                                             $LocalizedData.Type = $LocalizedData.Standard
                                                             $LocalizedData.Size = ConvertTo-FileSizeString -RoundUnits $Options.RoundUnits -Size $Repo.GetContainer().CachedTotalSpace.InBytesAsUInt64
                                                         }
                                                     }
-                                                    if ($ScaleRepo = Get-VBRBackupRepository -ScaleOut | Where-Object { $_.Id -eq $LinkedRepository }) {
+                                                    if ($ScaleRepo = $BkRepositoriesScaleOuts | Where-Object { $_.Id -eq $LinkedRepository }) {
                                                         $inObj = [ordered] @{
                                                             $LocalizedData.Name = $ScaleRepo.Name
                                                             $LocalizedData.Type = $LocalizedData.ScaleOut
@@ -297,8 +297,8 @@ function Get-AbrVbrBackupjobNutanixConf {
                                             $LocalizedData.BackupProxy = $LocalizedData.BackupAppliance
                                             $LocalizedData.BackupRepository = switch ($Bkjob.info.TargetRepositoryId) {
                                                 '00000000-0000-0000-0000-000000000000' { $LocalizedData.SnapshotBackup }
-                                                { $Null -eq (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { (Get-VBRBackupRepository -ScaleOut | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
-                                                default { (Get-VBRBackupRepository | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                                { $Null -eq ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name } { ($BkRepositoriesScaleOuts | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
+                                                default { ($BkRepositories | Where-Object { $_.Id -eq $Bkjob.info.TargetRepositoryId }).Name }
                                             }
                                             $LocalizedData.RetentionType = $Bkjob.BackupStorageOptions.RetentionType
                                             $RetainString = $Retains
@@ -421,7 +421,7 @@ function Get-AbrVbrBackupjobNutanixConf {
                                                         $LocalizedData.EnabledBackupFileEncryption = $Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled
                                                         $LocalizedData.EncryptionKey = switch ($Bkjob.Options.BackupStorageOptions.StorageEncryptionEnabled) {
                                                             $false { $LocalizedData.None }
-                                                            default { (Get-VBREncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
+                                                            default { ($BkEncryptionKey | Where-Object { $_.id -eq $Bkjob.Info.PwdKeyId }).Description }
                                                         }
                                                     }
                                                     $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
@@ -668,13 +668,13 @@ function Get-AbrVbrBackupjobNutanixConf {
                                                     }
                                                     $LocalizedData.IgnoreErrors = $VSSObj.VssOptions.IgnoreErrors
                                                     $LocalizedData.GuestProxyAutoDetect = $VSSObj.VssOptions.GuestProxyAutoDetect
-                                                    $LocalizedData.DefaultCredential = switch ((Get-VBRCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid }).count) {
+                                                    $LocalizedData.DefaultCredential = switch (($BkCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid }).count) {
                                                         0 { $LocalizedData.None }
-                                                        default { Get-VBRCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid } }
+                                                        default { $BkCredentials | Where-Object { $_.Id -eq $Bkjob.VssOptions.WinCredsId.Guid } }
                                                     }
                                                     $LocalizedData.ObjectCredential = switch ($VSSObj.VssOptions.WinCredsId.Guid) {
                                                         '00000000-0000-0000-0000-000000000000' { $LocalizedData.DefaultCredential }
-                                                        default { Get-VBRCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.WinCredsId.Guid } }
+                                                        default { $BkCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.WinCredsId.Guid } }
                                                     }
                                                     $LocalizedData.ApplicationProcessing = $VSSObj.VssOptions.VssSnapshotOptions.ApplicationProcessingEnabled
                                                     $LocalizedData.TransactionLogs = switch ($VSSObj.VssOptions.VssSnapshotOptions.IsCopyOnly) {
@@ -707,7 +707,7 @@ function Get-AbrVbrBackupjobNutanixConf {
                                                         }
                                                         $SysdbaCredsId = switch ($VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId) {
                                                             '00000000-0000-0000-0000-000000000000' { 'Guest OS Credential' }
-                                                            default { (Get-VBRCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId }).Description }
+                                                            default { ($BkCredentials | Where-Object { $_.Id -eq $VSSObj.VssOptions.OracleBackupOptions.SysdbaCredsId }).Description }
                                                         }
                                                         $RetainLogBackups = switch ($VSSObj.VssOptions.OracleBackupOptions.UseDbBackupRetention) {
                                                             'True' { 'Until the corresponding image-level backup is deleted' }

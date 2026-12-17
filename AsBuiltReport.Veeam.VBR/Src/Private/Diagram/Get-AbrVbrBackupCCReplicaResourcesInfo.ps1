@@ -19,13 +19,13 @@ function Get-AbrBackupCCReplicaResourcesInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Connect Replica Resources information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Connect Replica Resources information from $($VBRBackupServer)."
         try {
 
             $BackupCCReplicaResourcesInfo = @()
 
-            if ($CloudObjects = Get-VBRCloudHardwarePlan | Sort-Object -Property Name) {
-                foreach ($CloudObject in $CloudObjects) {
+            if ($CloudHardwarePlan) {
+                foreach ($CloudObject in $CloudHardwarePlan) {
 
                     $AditionalInfo = [PSCustomObject] [ordered] @{
                         CPU = switch ([string]::IsNullOrEmpty($CloudObject.CPU)) {

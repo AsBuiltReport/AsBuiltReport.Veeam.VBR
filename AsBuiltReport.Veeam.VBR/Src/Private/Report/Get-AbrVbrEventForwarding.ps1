@@ -27,8 +27,8 @@ function Get-AbrVbrEventForwarding {
 
     process {
         try {
-            $SNMPSettings = (Get-VBRSNMPOptions).Receiver
-            $SyslogSettings = try { Get-VBRSyslogServer } catch { Write-PScriboMessage 'No syslog server configured' }
+            $SNMPSettings = $SNMPOptions.Receiver
+            $SyslogSettings = $SyslogServers
             if ($SNMPSettings -or $SyslogSettings) {
                 Section -Style Heading4 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
@@ -72,7 +72,7 @@ function Get-AbrVbrEventForwarding {
                         BlankLine
                     }
                     try {
-                        $SyslogEventFilters = try { Get-VBRSyslogEventFilters } catch { Write-PScriboMessage 'No syslog event filter configured' }
+                        $SyslogEventFilters = $SyslogEventFilters
                         if ($SyslogEventFilters) {
                             Section -Style Heading4 $LocalizedData.SyslogEventFilterHeading {
                                 $OutObj = @()

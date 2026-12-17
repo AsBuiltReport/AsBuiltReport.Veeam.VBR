@@ -33,8 +33,8 @@ function Get-AbrApplicationGroupsInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Application Groups information from $($VBRServer)."
-        $ApplicationGroups = Get-VBRApplicationGroup
+        if ($InfoLevel.Infrastructure.SureBackup -eq 0) { return }
+        Write-PScriboMessage "Collecting Application Groups information from $($VBRBackupServer)."
 
         if ($ApplicationGroups) {
             $ApplicationGroupsInfo = $ApplicationGroups | ForEach-Object {

@@ -19,12 +19,12 @@ function Get-AbrBackupCCvCDReplicaResourcesInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Connect vCD Replica Resources information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Connect vCD Replica Resources information from $($VBRBackupServer)."
         try {
 
             $BackupCCvCDReplicaResourcesInfo = @()
 
-            if ($CloudObjects = (Get-VBRCloudTenant | Where-Object { $_.vCDReplicationResourcesEnabled }).vCDReplicationResource.OrganizationvDCOptions) {
+            if ($CloudObjects = ($CloudTenants | Where-Object { $_.vCDReplicationResourcesEnabled }).vCDReplicationResource.OrganizationvDCOptions) {
                 foreach ($CloudObject in $CloudObjects) {
 
                     $AditionalInfo = [PSCustomObject] [ordered] @{

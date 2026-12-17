@@ -19,11 +19,10 @@ function Get-AbrBackupCGServerInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Gateway Servers information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Gateway Servers information from $($VBRBackupServer)."
         try {
-
             $BackupCGServersInfo = @()
-            if ($CloudObjects = Get-VBRCloudGateway | Sort-Object -Property Name) {
+            if ($CloudObjects = $CloudGateway | Sort-Object -Property Name) {
                 foreach ($CloudObject in $CloudObjects) {
 
                     $AditionalInfo = [PSCustomObject] [ordered] @{

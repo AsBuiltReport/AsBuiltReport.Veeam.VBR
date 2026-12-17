@@ -29,20 +29,14 @@ function Get-AbrVbrCloudConnectSummary {
         try {
             $OutObj = @()
             try {
-                $CloudConnectRR = Get-VBRCloudHardwarePlan
-                $CloudConnectTenant = Get-VBRCloudTenant
-                $CloudConnectGW = Get-VBRCloudGateway
-                $CloudConnectGWPool = Get-VBRCloudGatewayPool
-                $CloudConnectPublicIP = Get-VBRCloudPublicIP
-                $CloudConnectBS = (Get-VBRCloudTenant).Resources.Repository
 
                 $inObj = [ordered] @{
-                    $LocalizedData.CloudGateways = $CloudConnectGW.Count
-                    $LocalizedData.GatewayPools = $CloudConnectGWPool.Count
-                    $LocalizedData.Tenants = $CloudConnectTenant.Count
-                    $LocalizedData.BackupStorage = $CloudConnectBS.Count
-                    $LocalizedData.PublicIPAddresses = $CloudConnectPublicIP.Count
-                    $LocalizedData.HardwarePlans = $CloudConnectRR.Count
+                    $LocalizedData.CloudGateways = $CloudGateway.Count
+                    $LocalizedData.GatewayPools = $CloudGatewayPool.Count
+                    $LocalizedData.Tenants = $CloudTenants.Count
+                    $LocalizedData.BackupStorage = ($CloudTenants).Resources.Repository.Count
+                    $LocalizedData.PublicIPAddresses = $CloudPublicIP.Count
+                    $LocalizedData.HardwarePlans = $CloudHardwarePlan.Count
                 }
                 $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
             } catch {

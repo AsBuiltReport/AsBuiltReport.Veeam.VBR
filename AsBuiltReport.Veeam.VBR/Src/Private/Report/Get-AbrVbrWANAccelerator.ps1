@@ -28,7 +28,6 @@ function Get-AbrVbrWANAccelerator {
 
     process {
         try {
-            $WANAccels = Get-VBRWANAccelerator | Sort-Object -Property Name
             if (($VbrLicenses | Where-Object { $_.Edition -in @('EnterprisePlus') }) -and $WANAccels) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
@@ -36,19 +35,7 @@ function Get-AbrVbrWANAccelerator {
                     $OutObj = @()
                     try {
                         foreach ($WANAccel in $WANAccels) {
-                            $IsWaHasAnyCaches = 'Unknown'
                             try {
-
-                                try {
-                                    $IsWaHasAnyCaches = $WANAccel.IsWaHasAnyCaches()
-                                } catch {
-                                    Write-PScriboMessage -IsWarning "WAN Accelerator $($WANAccel.Name) IsWaHasAnyCaches() Item: $($_.Exception.Message)"
-                                }
-                                try {
-                                    $ServiceIPAddress = $WANAccel.GetWaConnSpec().Endpoints.IP -join ', '
-                                } catch {
-                                    Write-PScriboMessage -IsWarning "WAN Accelerator $($WANAccel.Name) GetWaConnSpec() Item: $($_.Exception.Message)"
-                                }
                                 $inObj = [ordered] @{
                                     $LocalizedData.Name = $WANAccel.Name
                                     $LocalizedData.HostName = $WANAccel.GetHost().Name
@@ -59,12 +46,10 @@ function Get-AbrVbrWANAccelerator {
                                             default { try { "$($WANAccel.GetWaMgmtPort())\TCP" } catch { Out-Null } }
                                         }
                                     }
-                                    $LocalizedData.ServiceIPAddress = $ServiceIPAddress
                                     $LocalizedData.TrafficPort = & { try { "$($WANAccel.GetWaTrafficPort())\TCP" } catch { Out-Null } }
                                     $LocalizedData.MaxTasksCount = & { try { $WANAccel.FindWaHostComp().Options.MaxTasksCount } catch { Out-Null } }
                                     $LocalizedData.DownloadStreamCount = & { try { $WANAccel.FindWaHostComp().Options.DownloadStreamCount } catch { Out-Null } }
                                     $LocalizedData.EnablePerformanceMode = & { try { $WANAccel.FindWaHostComp().Options.EnablePerformanceMode } catch { Out-Null } }
-                                    $LocalizedData.ConfiguredCache = $IsWaHasAnyCaches
                                     $LocalizedData.CachePath = & { try { $WANAccel.FindWaHostComp().Options.CachePath } catch { Out-Null } }
                                     $LocalizedData.MaxCacheSize = & { try { "$($WANAccel.FindWaHostComp().Options.MaxCacheSize) $($WANAccel.FindWaHostComp().Options.SizeUnit)" } catch { Out-Null } }
                                 }

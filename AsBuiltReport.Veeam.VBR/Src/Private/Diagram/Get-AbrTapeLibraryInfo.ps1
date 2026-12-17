@@ -27,8 +27,7 @@ function Get-AbrTapeLibraryInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Tape Library information from $($VBRServer)."
-        $TapeLibraries = Get-VBRTapeLibrary | Sort-Object -Property Name
+        Write-PScriboMessage "Collecting Tape Library information from $($VBRBackupServer)."
 
         if ($TapeLibraries) {
             $TapeLibrariesInfo = $TapeLibraries | ForEach-Object {

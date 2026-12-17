@@ -28,13 +28,13 @@ function Get-AbrVbrTapeServer {
 
     process {
         try {
-            if ($TapeObjs = Get-VBRTapeServer) {
+            if ($TapeServer) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
                     try {
-                        foreach ($TapeObj in $TapeObjs) {
+                        foreach ($TapeObj in $TapeServer) {
 
                             $inObj = [ordered] @{
                                 $LocalizedData.Name = $TapeObj.Name

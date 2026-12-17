@@ -26,10 +26,9 @@ function Get-AbrObjectRepoInfo {
 
     param ()
     try {
-        Write-PScriboMessage "Collecting Object Repository information from $($VBRServer)."
-        $ObjectRepositories = Get-VBRObjectStorageRepository
-        if ($ObjectRepositories) {
-            $ObjectRepositoriesInfo = $ObjectRepositories | ForEach-Object {
+        Write-PScriboMessage "Collecting Object Repository information from $($VBRBackupServer)."
+        if ($BkObjectStorageRepo) {
+            $ObjectRepositoriesInfo = $BkObjectStorageRepo | ForEach-Object {
                 $inobj = [ordered] @{
                     'Type' = $_.Type
                     'Folder' = if ($_.AmazonS3Folder) {

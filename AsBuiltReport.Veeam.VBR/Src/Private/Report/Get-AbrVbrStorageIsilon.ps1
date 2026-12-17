@@ -27,7 +27,7 @@ function Get-AbrVbrStorageIsilon {
     }
 
     process {
-        if ($IsilonHosts = Get-VBRIsilonHost) {
+        if ($IsilonHosts) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph $LocalizedData.Paragraph
                 BlankLine
@@ -36,7 +36,7 @@ function Get-AbrVbrStorageIsilon {
                     Section -Style Heading4 $($IsilonHost.Name) {
                         try {
 
-                            $UsedCred = Get-VBRCredentials | Where-Object { $_.Id -eq $IsilonHost.Info.CredsId }
+                            $UsedCred = $BkCredentials | Where-Object { $_.Id -eq $IsilonHost.Info.CredsId }
                             $IsilonOptions = [xml]$IsilonHost.info.Options
                             $inObj = [ordered] @{
                                 $LocalizedData.DNSName = switch (($IsilonHost.Info.HostInstanceId).count) {
@@ -66,7 +66,7 @@ function Get-AbrVbrStorageIsilon {
                             $OutObj | Table @TableParams
                             if ($InfoLevel.Storage.Isilon -ge 2) {
                                 try {
-                                    if ($IsilonVols = Get-VBRIsilonVolume -Host $IsilonHost) {
+                                    if ($IsilonVols | Where-Object { $_.HostId -eq $IsilonHost.Id }) {
                                         Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.VolumesSubHeading {
                                             $OutObj = @()
                                             foreach ($IsilonVol in $IsilonVols) {

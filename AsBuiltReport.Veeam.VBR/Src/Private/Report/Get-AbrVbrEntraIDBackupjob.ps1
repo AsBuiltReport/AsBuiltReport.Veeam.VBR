@@ -28,12 +28,12 @@ function Get-AbrVbrEntraIDBackupjob {
 
     process {
         try {
-            if ($Bkjobs = Get-VBREntraIDTenantBackupJob | Sort-Object -Property 'Name') {
+            if ($EntraIDTenantBkjobs) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Bkjob in $Bkjobs) {
+                    foreach ($Bkjob in $EntraIDTenantBkjobs) {
                         try {
 
                             $inObj = [ordered] @{

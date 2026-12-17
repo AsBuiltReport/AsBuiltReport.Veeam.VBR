@@ -29,20 +29,19 @@ function Get-AbrVbrTapeVault {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.Edition -in @('EnterprisePlus', 'Enterprise') -and $_.Status -ne 'Expired' }) {
-                if ($TapeObjs = Get-VBRTapeVault | Sort-Object -Property Name) {
+                if ($TapeVault) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
                         $OutObj = @()
                         try {
-                            foreach ($TapeObj in $TapeObjs) {
+                            foreach ($TapeObj in $TapeVault) {
                                 try {
-
                                     $inObj = [ordered] @{
                                         $LocalizedData.Name = $TapeObj.Name
                                         $LocalizedData.Description = $TapeObj.Description
                                         $LocalizedData.AutomaticProtect = $TapeObj.Protect
-                                        $LocalizedData.Location = try {(Get-VBRLocation -Object $TapeObj -ErrorAction SilentlyContinue).Location} catch { '--' }
+                                        $LocalizedData.Location = try { $LocationByObject[$TapeObj.Name].Location } catch { '--' }
                                     }
                                     $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                 } catch {

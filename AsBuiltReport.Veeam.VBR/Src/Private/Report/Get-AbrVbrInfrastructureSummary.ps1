@@ -30,25 +30,24 @@ function Get-AbrVbrInfrastructureSummary {
         try {
             $OutObj = @()
             try {
-                $BackupServers = (Get-VBRServer).Count
-                $BackupProxies = (Get-VBRViProxy).count + (Get-VBRHvProxy).count
-                $BackupRepo = (Get-VBRBackupRepository).count
-                $SOBRRepo = (Get-VBRBackupRepository -ScaleOut).count
-                $ObjectStorageRepo = (Get-VBRObjectStorageRepository).count
-                $Locations = (Get-VBRLocation).count
+                $BackupServers = ($VbrManagedServers).Count
+                $BackupProxies = ($ViBackupProxies).count + ($HvBackupProxies).count
+                $BackupRepo = ($BkRepositories).count
+                $SOBRRepo = ($BkRepositoriesScaleOuts).count
+                $ObjectStorageRepo = ($BkObjectStorageRepo).count
+                $LocationCount = $Locations.count
                 $InstanceLicenses = ($VbrLicenses).InstanceLicenseSummary
                 $SocketLicenses = ($VbrLicenses).SocketLicenseSummary
                 $CapacityLicenses = ($VbrLicenses).CapacityLicenseSummary
-                $WANAccels = (Get-VBRWANAccelerator).count
                 try {
-                    $ServiceProviders = (Get-VBRCloudProvider).count
+                    $SP = ($ServiceProviders).count
                 } catch {
                     Write-PScriboMessage -IsWarning "Infrastructure Service Providers Summary Section: $($_.Exception.Message)"
                     $ServiceProviders = 0
                 }
                 try {
-                    $SureBackupAGs = (Get-VBRApplicationGroup).count
-                    $SureBackupVLs = (Get-VBRVirtualLab).count
+                    $SureBackupAGs = ($ApplicationGroups).count
+                    $SureBackupVLs = ($VirtualLab).count
                 } catch {
                     Write-PScriboMessage -IsWarning "Infrastructure SureBackup Summary Section: $($_.Exception.Message)"
                     $SureBackupAGs = 0
@@ -60,11 +59,11 @@ function Get-AbrVbrInfrastructureSummary {
                     $LocalizedData.BackupRepositories = $BackupRepo
                     $LocalizedData.SOBRRepositories = $SOBRRepo
                     $LocalizedData.ObjectRepository = $ObjectStorageRepo
-                    $LocalizedData.WANAccelerator = $WANAccels
-                    $LocalizedData.CloudServiceProviders = $ServiceProviders
+                    $LocalizedData.WANAccelerator = $WANAccels.count
+                    $LocalizedData.CloudServiceProviders = $SP
                     $LocalizedData.SureBackupApplicationGroup = $SureBackupAGs
                     $LocalizedData.SureBackupVirtualLab = $SureBackupVLs
-                    $LocalizedData.Locations = $Locations
+                    $LocalizedData.Locations = $LocationCount
                     $LocalizedData.InstanceLicenses = "$($InstanceLicenses.LicensedInstancesNumber)/$($InstanceLicenses.UsedInstancesNumber)"
                     $LocalizedData.SocketLicenses = "$($SocketLicenses.LicensedSocketsNumber)/$($SocketLicenses.UsedSocketsNumber)"
                     $LocalizedData.CapacityLicenses = "$($CapacityLicenses.LicensedCapacityTb)TB/$($CapacityLicenses.UsedCapacityTb)TB"

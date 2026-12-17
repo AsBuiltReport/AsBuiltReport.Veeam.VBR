@@ -22,14 +22,17 @@ function ConvertTo-HashToYN {
     )
 
     $result = [ordered] @{}
-    foreach ($i in $TEXT.GetEnumerator()) {
+
+    foreach ($item in $TEXT.GetEnumerator()) {
         try {
-            $result.add($i.Key, (ConvertTo-TextYN $i.Value))
+            $convertedValue = ConvertTo-TextYN -TEXT $item.Value -ErrorAction Stop 2>$null
         } catch {
-            $result.add($i.Key, ($i.Value))
+            # Preserve values that cannot be converted.
+            $convertedValue = $item.Value
         }
+
+        $result[$item.Key] = $convertedValue
     }
-    if ($result) {
-        return $result
-    } else { return $TEXT }
+
+    return $result
 } # end

@@ -366,7 +366,7 @@ function Get-AbrVbrDiagrammer {
                     }
 
                     try {
-                        $script:VBRServer = (Get-VBRServerSession).Server
+                        $script:VBRBackupServer = ($VbrSession).Server
                     } catch {
                         throw "Unable to get Veeam Backup & Replication Server information: $System"
                     }

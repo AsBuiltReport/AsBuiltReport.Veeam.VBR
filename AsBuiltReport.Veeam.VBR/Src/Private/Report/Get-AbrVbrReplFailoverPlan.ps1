@@ -27,7 +27,7 @@ function Get-AbrVbrReplFailoverPlan {
     }
 
     process {
-        if ($FailOverPlans = Get-VBRFailoverPlan | Sort-Object -Property Name) {
+        if ($FailOverPlans) {
             Section -Style Heading3 $LocalizedData.Heading {
                 Paragraph ($LocalizedData.Paragraph -f $VeeamBackupServer)
                 $OutObj = @()

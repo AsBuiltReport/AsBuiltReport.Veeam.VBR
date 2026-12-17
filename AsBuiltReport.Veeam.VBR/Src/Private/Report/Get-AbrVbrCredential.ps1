@@ -28,12 +28,12 @@ function Get-AbrVbrCredential {
 
     process {
         try {
-            if ($Credentials = Get-VBRCredentials) {
+            if ($BkCredentials) {
                 Section -Style Heading3 $LocalizedData.Heading {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     $OutObj = @()
-                    foreach ($Credential in $Credentials) {
+                    foreach ($Credential in $BkCredentials) {
                         try {
 
                             $inObj = [ordered] @{
@@ -61,12 +61,12 @@ function Get-AbrVbrCredential {
                     }
                     $OutObj | Sort-Object -Property 'Name' | Table @TableParams
                     try {
-                        if ($CloudCredentials = Get-VBRCloudProviderCredentials) {
+                        if ($BkCloudCredentials) {
                             Section -Style Heading4 $LocalizedData.ServiceProviderHeading {
                                 Paragraph $LocalizedData.ServiceProviderParagraph
                                 BlankLine
                                 $OutObj = @()
-                                foreach ($CloudCredential in $CloudCredentials) {
+                                foreach ($CloudCredential in $BkCloudCredentials) {
                                     try {
 
                                         $inObj = [ordered] @{

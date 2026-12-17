@@ -26,11 +26,9 @@ function Get-AbrSOBRInfo {
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Scale-Out Backup Repository information from $($VBRServer)."
-        $SOBR = Get-VBRBackupRepository -ScaleOut | Sort-Object -Property Name
-
-        if ($SOBR) {
-            $SOBRInfo = $SOBR | ForEach-Object {
+        Write-PScriboMessage "Collecting Scale-Out Backup Repository information from $($VBRBackupServer)."
+        if ($BkRepositoriesScaleOuts) {
+            $SOBRInfo = $BkRepositoriesScaleOuts | ForEach-Object {
                 $inobj = [ordered] @{
                     'Placement Policy' = $_.PolicyType
                     'Encryption Enabled' = if ($_.EncryptionEnabled) { 'Yes' } else { 'No' }
@@ -41,7 +39,7 @@ function Get-AbrSOBRInfo {
                     AditionalInfo = $inobj
                 }
             }
-            return $SOBRInfo
+            $SOBRInfo
         }
     } catch {
         Write-PScriboMessage $_.Exception.Message

@@ -19,12 +19,12 @@ function Get-AbrBackupCCBackupStorageInfo {
     )
 
     process {
-        Write-PScriboMessage "Collecting Cloud Connect Backup Storage information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Cloud Connect Backup Storage information from $($VBRBackupServer)."
         try {
 
             $BackupCCBKStorageInfo = @()
 
-            if ($CloudObjects = (Get-VBRCloudTenant).Resources | Sort-Object -Property RepositoryFriendlyName) {
+            if ($CloudObjects = ($CloudTenants).Resources | Sort-Object -Property RepositoryFriendlyName) {
                 foreach ($CloudObject in ($CloudObjects.Repository | Sort-Object -Property Name -Unique)) {
 
                     $Type = Get-AbrIconType -String $CloudObject.Type

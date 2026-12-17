@@ -18,17 +18,17 @@ function Get-AbrSANInfo {
         Retrieves and displays information about SAN hosts from the Veeam Backup & Replication server.
 
     .NOTES
-        This function uses the Get-NetAppHost and Get-AbrIsilonHost cmdlets to retrieve SAN host information. It processes the data to include additional information and icon types for each host.
+        This function uses cached SAN host information and processes the data to include additional information and icon types for each host.
         Author: AsBuiltReport
         Date: 2024-12-30
         Version: 1.0
     #>
     param ()
     try {
-        Write-PScriboMessage "Collecting Storage Infrastructure information from $($VBRServer)."
+        Write-PScriboMessage "Collecting Storage Infrastructure information from $($VBRBackupServer)."
         $SANHost = @(
-            Get-NetAppHost | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Netapp' } }
-            Get-VBRIsilonHost | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Dell' } }
+            $NetAppHosts | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Netapp' } }
+            $IsilonHosts | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Dell' } }
         )
 
         if ($SANHost) {
