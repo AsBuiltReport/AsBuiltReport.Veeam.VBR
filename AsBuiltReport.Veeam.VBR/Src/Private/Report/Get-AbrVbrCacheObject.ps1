@@ -238,7 +238,12 @@ function Get-AbrVbrCacheObject {
     #region Backup Restore Points
     try {
         Write-PScriboMessage 'Calling Get-VBRRestorePoint Global Cmdlet'
-        $script:BackupJobRestorePoints = Get-VBRRestorePoint
+        # Query restore points per known backup. Calling Get-VBRRestorePoint without -Backup also
+        # contacts connected Cloud Connect service providers and can block for a long time when a
+        # provider rejects the connection (#294).
+        if ($script:BackupJobs) {
+            $script:BackupJobRestorePoints = Get-VBRRestorePoint -Backup $script:BackupJobs
+        }
     } catch {
         Write-PScriboMessage -IsWarning "Get-VBRRestorePoint Global Cmdlet: $($_.Exception.Message)"
     }
