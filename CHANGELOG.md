@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.10] - Unreleased
 
+### :toolbox: Added
+
+- Add Bluesky post step to release workflow for new releases notification
+
 ### :arrows_clockwise: Changed
 
 - Update the module version to `v1.0.10`
