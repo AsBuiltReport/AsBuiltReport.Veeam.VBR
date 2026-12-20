@@ -25,7 +25,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### :bug: Fixed
 
 - Resolve [#293](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/293)
-- Resolve [#294](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/294): Cloud Connect service provider queries no longer hang the report when a provider is unreachable (new option `CloudConnectTimeout`, default 60 seconds); restore points are now queried per backup so `Get-VBRRestorePoint` no longer contacts connected service providers
+- Resolve [#294](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/294): report generation no longer blocks for a long time when a connected Cloud Connect service provider rejects or does not answer connections
+  - `Get-VBRRestorePoint` is now called per backup (`-Backup`), which avoids querying service providers
+  - `Get-VBRReplica`, `Get-VBRFailoverPlan`, `Get-VBRCloudProvider`, `Get-VBRDefaultGatewayConfiguration` and `Get-VBRCloudSubUser` run with a timeout (new option `CloudConnectTimeout`, default 60 seconds)
 - Correct the Schedule section when reports are generated with `Start-AsBuiltReportVBR`
 
 ## [1.0.9] - 2026-12-04

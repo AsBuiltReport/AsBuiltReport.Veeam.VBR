@@ -346,15 +346,19 @@ function Get-AbrVbrCacheObject {
     #region Replication
     try {
         Write-PScriboMessage 'Calling Get-VBRReplica Global Cmdlet'
-        $script:Replicas = Get-VBRReplica
+        # Get-VBRReplica also queries connected Cloud Connect service providers and can block for
+        # several minutes when a provider rejects the connection (#294).
+        $script:Replicas = Invoke-VBRCommandWithTimeout -ScriptBlock { Get-VBRReplica } -TimeoutSeconds $(Get-AbrVbrCloudConnectTimeout)
     } catch {
-        Write-PScriboMessage -IsWarning "Get-VBRReplica Global Cmdlet: $($_.Exception.Message)"
+        Write-PScriboMessage -IsWarning "Get-VBRReplica Global Cmdlet: $($_.Exception.Message) The report may not list all replicas. A connected Cloud Connect service provider may be unreachable; increase Options.CloudConnectTimeout if needed."
     }
     try {
         Write-PScriboMessage 'Calling Get-VBRFailoverPlan Global Cmdlet'
-        $script:FailOverPlans = Get-VBRFailoverPlan
+        # Get-VBRFailoverPlan also queries connected Cloud Connect service providers and can block for
+        # several minutes when a provider rejects the connection (#294).
+        $script:FailOverPlans = Invoke-VBRCommandWithTimeout -ScriptBlock { Get-VBRFailoverPlan } -TimeoutSeconds $(Get-AbrVbrCloudConnectTimeout)
     } catch {
-        Write-PScriboMessage -IsWarning "Get-VBRFailoverPlan Global Cmdlet: $($_.Exception.Message)"
+        Write-PScriboMessage -IsWarning "Get-VBRFailoverPlan Global Cmdlet: $($_.Exception.Message) The report may not list all failover plans. A connected Cloud Connect service provider may be unreachable; increase Options.CloudConnectTimeout if needed."
     }
     #endregion
 
