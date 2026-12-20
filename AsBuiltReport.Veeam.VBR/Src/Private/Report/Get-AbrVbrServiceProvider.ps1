@@ -219,7 +219,7 @@ function Get-AbrVbrServiceProvider {
                                                 }
                                             }
                                             try {
-                                                $DefaultGatewayConfig = Get-VBRDefaultGatewayConfiguration -CloudProvider $CloudProvider | Sort-Object -Property Name
+                                                $DefaultGatewayConfig = Invoke-VBRCommandWithTimeout -ScriptBlock { param($Provider) Get-VBRDefaultGatewayConfiguration -CloudProvider $Provider } -ArgumentList (,$CloudProvider) -TimeoutSeconds $(Get-AbrVbrCloudConnectTimeout) | Sort-Object -Property Name
                                                 if ($DefaultGatewayConfig.DefaultGateway | Where-Object { $Null -ne $_ }) {
                                                     Section -ExcludeFromTOC -Style NOTOCHeading6 $LocalizedData.DefaultGatewayHeading {
                                                         $OutObj = @()
@@ -258,7 +258,7 @@ function Get-AbrVbrServiceProvider {
                                                 Write-PScriboMessage -IsWarning "Service Providers $($CloudProvider.DNSName) Default Gateway Section: $($_.Exception.Message)"
                                             }
                                             try {
-                                                $CloudSubUserConfig = Get-VBRCloudSubUser -CloudProvider $CloudProvider | Sort-Object -Property Name
+                                                $CloudSubUserConfig = Invoke-VBRCommandWithTimeout -ScriptBlock { param($Provider) Get-VBRCloudSubUser -CloudProvider $Provider } -ArgumentList (,$CloudProvider) -TimeoutSeconds $(Get-AbrVbrCloudConnectTimeout) | Sort-Object -Property Name
                                                 if ($CloudSubUserConfig.DefaultGateway) {
                                                     Section -ExcludeFromTOC -Style NOTOCHeading6 $LocalizedData.CloudSubUserGatewayHeading {
                                                         $OutObj = @()
