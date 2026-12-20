@@ -12,6 +12,7 @@
     "Options": {
         "ShowExecutionTime": false,
         "BackupServerPort": 9392,
+        "CloudConnectTimeout": 60,
         "EnableHardwareInventory": false,
         "EnableDiagrams": true,
         "EnableDiagramDebug": false,

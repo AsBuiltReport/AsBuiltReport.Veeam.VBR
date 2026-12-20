@@ -407,7 +407,7 @@ function Get-AbrVbrCacheObject {
 
         try {
             Write-PScriboMessage 'Calling Get-VBRCloudProvider Global Cmdlet'
-            $script:ServiceProviders = Get-VBRCloudProvider | Sort-Object -Property 'DNSName'
+            $script:ServiceProviders = Invoke-VBRCommandWithTimeout -ScriptBlock { Get-VBRCloudProvider } -TimeoutSeconds $(Get-AbrVbrCloudConnectTimeout) | Sort-Object -Property 'DNSName'
         } catch {
             Write-PScriboMessage -IsWarning "Get-VBRCloudProvider Global Cmdlet: $($_.Exception.Message)"
         }
