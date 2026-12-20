@@ -31,7 +31,14 @@ function Invoke-VBRCommandWithTimeout {
         [int]$TimeoutSeconds = 60
     )
 
-    $runspace = [runspacefactory]::CreateRunspace()
+    # A new runspace does not inherit modules from the caller. Import the Veeam module
+    # the caller already uses (by path) so the cmdlets are available without autoload.
+    $iss = [System.Management.Automation.Runspaces.InitialSessionState]::CreateDefault()
+    $VeeamModule = Get-Module -Name 'Veeam.Backup.PowerShell' | Select-Object -First 1
+    if ($VeeamModule) {
+        $iss.ImportPSModule([string[]]@($VeeamModule.Path))
+    }
+    $runspace = [runspacefactory]::CreateRunspace($iss)
     $runspace.Open()
     $ps = [powershell]::Create()
     $ps.Runspace = $runspace
