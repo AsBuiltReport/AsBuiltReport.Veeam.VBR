@@ -48,7 +48,8 @@ function Get-AbrDiagBackupToCloudConnectTenant {
             }
 
             # Create Tenant Gateway Server Node
-            if (($CGServerInfo = $CCPerTenantInfo.CloudGatewayServers) -and $CCPerTenantInfo.CloudGatewaySelectionType -eq 'StandaloneGateway') {
+            $CGServerInfo = $CCPerTenantInfo.CloudGatewayServers
+            if (($CGServerInfo) -and $CCPerTenantInfo.CloudGatewaySelectionType -eq 'StandaloneGateway') {
                 if ($CGServerInfo.Name.Count -eq 1) {
                     $CGServerNodeColumnSize = 1
                 } elseif ($ColumnSize) {
@@ -77,7 +78,8 @@ function Get-AbrDiagBackupToCloudConnectTenant {
             }
 
             # Create Tenant Gateway Pool Node
-            if (($CGPoolInfo = $CCPerTenantInfo.CloudGatewayPools) -and $CCPerTenantInfo.CloudGatewaySelectionType -eq 'GatewayPool') {
+            $CGPoolInfo = $CCPerTenantInfo.CloudGatewayPools
+            if (($CGPoolInfo) -and $CCPerTenantInfo.CloudGatewaySelectionType -eq 'GatewayPool') {
                 try {
                     $CGPoolNode = foreach ($CGPool in $CGPoolInfo) {
                         if ($CGPoolInfo.CloudGateways) {
@@ -127,7 +129,8 @@ function Get-AbrDiagBackupToCloudConnectTenant {
             }
 
             # Create Tenant Backup Storage Node
-            if ($CCBackupStorageObj = $CCPerTenantInfo.BackupResources) {
+            $CCBackupStorageObj = $CCPerTenantInfo.BackupResources
+            if ($CCBackupStorageObj) {
                 $CloudRepoSubgraphNode = @()
                 $CloudConnectTenantRRSubTenantArray = @()
                 foreach ($CCBackupStorageInfo in $CCBackupStorageObj) {
@@ -266,7 +269,8 @@ function Get-AbrDiagBackupToCloudConnectTenant {
             }
 
             # Create Tenant Replica Resources Node
-            if ($CCReplicaResourcesObj = $CCPerTenantInfo.ReplicationResources.HardwarePlanOptions) {
+            $CCReplicaResourcesObj = $CCPerTenantInfo.ReplicationResources.HardwarePlanOptions
+            if ($CCReplicaResourcesObj) {
                 $CloudResourcesSubgraphNode = @()
                 $CloudConnectTenantRRArraySubgraph = @()
 
@@ -431,7 +435,8 @@ function Get-AbrDiagBackupToCloudConnectTenant {
 
 
             # Create Tenant vCD Replica Resources Node
-            if ($CCvCDReplicaResourcesObj = $CCPerTenantInfo.vCDReplicationResources.OrganizationvDCOptions) {
+            $CCvCDReplicaResourcesObj = $CCPerTenantInfo.vCDReplicationResources.OrganizationvDCOptions
+            if ($CCvCDReplicaResourcesObj) {
                 $CloudvCDResourcesSubgraphNode = @()
                 $CloudConnectTenantvCDRRArraySubgraph = @()
 

@@ -29,12 +29,12 @@ function Get-AbrVbrCloudConnectTenant {
     process {
         try {
             if ($VbrLicenses | Where-Object { $_.CloudConnect -ne 'Disabled' }) {
-                if ($CloudObjects = $CloudTenants) {
+                if ($CloudTenants) {
                     Section -Style Heading3 $LocalizedData.Heading {
                         Paragraph $LocalizedData.Paragraph
                         BlankLine
                         $OutObj = @()
-                        foreach ($CloudObject in $CloudObjects) {
+                        foreach ($CloudObject in $CloudTenants) {
                             try {
 
                                 $inObj = [ordered] @{
@@ -89,7 +89,7 @@ function Get-AbrVbrCloudConnectTenant {
                                 Section -Style Heading4 $LocalizedData.TenantsConfiguration {
                                     Paragraph $LocalizedData.TenantsConfigParagraph
                                     BlankLine
-                                    foreach ($CloudObject in $CloudObjects) {
+                                    foreach ($CloudObject in $CloudTenants) {
                                         Section -Style Heading5 $CloudObject.Name {
                                             $OutObj = @()
                                             try {
