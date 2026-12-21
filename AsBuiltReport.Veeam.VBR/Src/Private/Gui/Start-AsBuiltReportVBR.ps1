@@ -73,6 +73,7 @@ function Start-AsBuiltReportVBR {
         throw ("GliderUI v{0} or later is required (found: {1}).`nInstall it with: Install-PSResource -Name GliderUI -Version {0} -Scope CurrentUser -TrustRepository`n. After installing, restart PowerShell console." -f $minimumGliderUIVersion, $found)
         return
     } else {
+        Install-GLIServer -UninstallOldVersions -Scope CurrentUser -TrustRepository -WarningAction SilentlyContinue -InformationAction SilentlyContinue
         Import-Module GliderUI -Force -ErrorAction Stop
     }
 

@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.10] - Unreleased
 
+### :toolbox: Added
+
+- Add Bluesky post step to release workflow for new releases notification
+
 ### :arrows_clockwise: Changed
 
 - Update the module version to `v1.0.10`
@@ -21,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update ConvertTo-HashToYN and ConvertTo-TextYN for improved value handling.
 - Update README to reflect the need for maintainers and clarify project status.
 - Update CHANGELOG with version 1.0.10 and summarize changes.
+- Revert report styling logic to support custom Veeam theme and default template styles
 
 ### :bug: Fixed
 
