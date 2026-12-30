@@ -93,11 +93,11 @@ function Get-AbrVbrObjectRepository {
                     #---------------------------------------------------------------------------------------------#
                     if ($InfoLevel.Infrastructure.BR -ge 2) {
                         try {
-                            if ($ObjectRepos) {
+                            if ($BkObjectStorageRepo) {
                                 Section -Style Heading4 $LocalizedData.ConfigHeading {
                                     Paragraph $LocalizedData.ConfigParagraph
                                     BlankLine
-                                    foreach ($ObjectRepo in $ObjectRepos) {
+                                    foreach ($ObjectRepo in $BkObjectStorageRepo) {
                                         try {
                                             Section -Style NOTOCHeading4 -ExcludeFromTOC "$($ObjectRepo.Name)" {
                                                 $OutObj = @()

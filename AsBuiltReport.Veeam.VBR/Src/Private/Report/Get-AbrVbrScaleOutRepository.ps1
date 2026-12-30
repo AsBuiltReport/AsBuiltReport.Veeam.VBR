@@ -74,7 +74,7 @@ function Get-AbrVbrScaleOutRepository {
                                 #---------------------------------------------------------------------------------------------#
                                 #                                   Per SOBR Section                                          #
                                 #---------------------------------------------------------------------------------------------#
-                                foreach ($BackupRepo in $BackupRepos) {
+                                foreach ($BackupRepo in $BkRepositoriesScaleOuts) {
                                     Section -Style Heading5 $($BackupRepo.Name) {
                                         try {
                                             #---------------------------------------------------------------------------------------------#

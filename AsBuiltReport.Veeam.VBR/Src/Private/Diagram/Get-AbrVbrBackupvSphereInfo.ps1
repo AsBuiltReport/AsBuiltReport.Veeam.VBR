@@ -21,7 +21,7 @@ function Get-AbrBackupvSphereInfo {
     )
     process {
         try {
-            $HyObjs = $VbrManagedServer | Where-Object { $_.Type -eq 'VC' }
+            $HyObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'VC' }
             $HyObjsInfo = @()
             if ($HyObjs) {
                 foreach ($HyObj in $HyObjs) {

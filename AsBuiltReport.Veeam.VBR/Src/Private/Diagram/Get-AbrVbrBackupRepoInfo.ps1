@@ -54,7 +54,7 @@ function Get-AbrBackupRepoInfo {
                         $Rows.add('Used-Space', '0 B')
                     }
 
-                    if (($Role -ne 'Dedup Appliances') -and ($Role -ne 'SAN') -and ($Role -notlike '*Share') -and ($BackupRepo.Host.Name -in $ViBackupProxy.Host.Name -or $BackupRepo.Host.Name -in $HvBackupProxy.Host.Name)) {
+                    if (($Role -ne 'Dedup Appliances') -and ($Role -ne 'SAN') -and ($Role -notlike '*Share') -and ($BackupRepo.Host.Name -in $ViBackupProxies.Host.Name -or $BackupRepo.Host.Name -in $HvBackupProxies.Host.Name)) {
                         $BackupType = 'Proxy'
                     } else { $BackupType = $BackupRepo.Type }
 

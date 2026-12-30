@@ -82,7 +82,7 @@ function Get-AbrVbrCloudConnectRR {
                             Section -Style Heading4 $LocalizedData.ConfigHeading {
                                 try {
                                     $OutObj = @()
-                                    foreach ($CloudObject in $CloudObjects) {
+                                    foreach ($CloudObject in $CloudHardwarePlan) {
                                         try {
                                             Section -Style Heading5 $CloudObject.Name {
                                                 try {
