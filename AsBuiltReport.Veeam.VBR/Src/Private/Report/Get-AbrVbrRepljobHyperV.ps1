@@ -66,7 +66,7 @@ function Get-AbrVbrRepljobHyperV {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.SectionCommonInfo {
                                     $OutObj = @()
                                     try {
-                                        $CommonInfos = ($Bkjobs | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' }).Info
+                                        $CommonInfos = $Bkjob.Info
                                         foreach ($CommonInfo in $CommonInfos) {
                                             try {
 

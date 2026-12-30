@@ -283,7 +283,9 @@ function Get-AbrVbrCacheObject {
 
     try {
         Write-PScriboMessage 'Calling Get-VBRRepositoryExtent Global Cmdlet'
-        $script:BkRepositoriesExtents = Get-VBRRepositoryExtent -Repository $BkRepositoriesScaleOuts | Sort-Object -Property Name
+        $script:BkRepositoriesExtents = if ($BkRepositoriesScaleOuts) {
+            Get-VBRRepositoryExtent -Repository $BkRepositoriesScaleOuts | Sort-Object -Property Name
+        }
     } catch {
         Write-PScriboMessage -IsWarning "Get-VBRRepositoryExtent Global Cmdlet: $($_.Exception.Message)"
     }
