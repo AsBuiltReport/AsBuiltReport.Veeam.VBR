@@ -100,6 +100,7 @@
             "EntraID": 1,
             "FileShare": 1,
             "Nutanix": 1,
+            "Plugin": 1,
             "Surebackup": 1,
             "Replication": 1,
             "Restores": 0,

@@ -423,7 +423,7 @@ function Invoke-AsBuiltReport.Veeam.VBR {
             #                                  Backup Jobs Section                                        #
             #---------------------------------------------------------------------------------------------#
             if ($InfoLevel.Jobs.PSObject.Properties.Value -ne 0) {
-                if ((($Bkjobs).count -gt 0) -or (($TBkjobs).count -gt 0) -or (($SBkjobs).count -gt 0) -or ((Get-Command 'Get-VBRCDPPolicy' -ErrorAction SilentlyContinue) -and ($CDPPolicies).count -gt 0)) {
+                if ((($Bkjobs).count -gt 0) -or (($TBkjobs).count -gt 0) -or (($SBkjobs).count -gt 0) -or ((Get-Command 'Get-VBRCDPPolicy' -ErrorAction SilentlyContinue) -and ($CDPPolicies).count -gt 0) -or $ApplicationBkjobs -or $PluginBkjobs) {
                     Section -Style Heading2 $reportTranslate.InvokeAsBuiltReportVeeamVBR.Jobs {
                         Paragraph ($reportTranslate.InvokeAsBuiltReportVeeamVBR.JobsParagraph -f $VeeamBackupServer)
                         BlankLine
@@ -469,6 +469,13 @@ function Invoke-AsBuiltReport.Veeam.VBR {
                         if ($InfoLevel.Jobs.Nutanix -ge 1 -and ($VbrVersion.Major -ge 12)) {
                             Get-AbrVbrBackupjobNutanix
                             Get-AbrVbrBackupjobNutanixConf
+                        }
+                        Write-PScriboMessage ($reportTranslate.InvokeAsBuiltReportVeeamVBR.InfoLevelJobsPlugin -f $InfoLevel.Jobs.Plugin)
+                        if ($InfoLevel.Jobs.Plugin -ge 1) {
+                            Get-AbrVbrPluginjob
+                            if ($InfoLevel.Jobs.Plugin -ge 2) {
+                                Get-AbrVbrPluginjobConf
+                            }
                         }
                         Write-PScriboMessage ($reportTranslate.InvokeAsBuiltReportVeeamVBR.InfoLevelJobsBackupCopy -f $InfoLevel.Jobs.BackupCopy)
                         if ($InfoLevel.Jobs.BackupCopy -ge 1 -and ($VbrVersion.Major -ge 12)) {
