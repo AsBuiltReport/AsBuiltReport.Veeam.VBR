@@ -252,7 +252,7 @@ function Get-AbrVbrRepljobVMware {
                                                     ($LocalizedData.approxSize) = $OBJ.ApproxSizeString
                                                     ($LocalizedData.diskFilterMode) = $OBJ.DiskFilterInfo.Mode
                                                 }
-                                                $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
+                                                $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                             }
 
                                             $TableParams = @{

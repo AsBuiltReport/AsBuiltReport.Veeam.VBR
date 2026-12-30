@@ -45,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Diagrams: vCenter Servers, standalone ESXi hosts, tape libraries, NetApp hosts, repository extents and proxy icons
 - Show NAS and CDP backup proxies with InfoLevel 2 and higher
 - Fix the missing Destination table of VMware replication jobs that target a single host
+- List all virtual machines of VMware and Hyper-V replication jobs instead of only the last one
 - Show the common information of the respective job in the VMware and Hyper-V replication jobs sections
 - Avoid a `Get-VBRRepositoryExtent` warning when no Scale-Out Backup Repository is configured
 

@@ -250,7 +250,7 @@ function Get-AbrVbrRepljobHyperV {
                                                     $LocalizedData.Location = $OBJ.Location
                                                     $LocalizedData.DiskFilterMode = $OBJ.DiskFilterInfo.Mode
                                                 }
-                                                $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
+                                                $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                             }
 
                                             $TableParams = @{
