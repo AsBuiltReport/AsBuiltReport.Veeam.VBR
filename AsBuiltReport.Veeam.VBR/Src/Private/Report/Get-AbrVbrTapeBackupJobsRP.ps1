@@ -29,10 +29,10 @@ function Get-AbrVbrTapeBackupJobsRP {
             if ($TapeBackupJobs) {
                 Write-PScriboMessage $LocalizedData.Collecting
                 $TapeRestorePoints = foreach ($BackupJob in $TapeBackupJobs) {
-                    if ($BackupJobRestorePoints = $BackupJobRestorePoints | Where-Object { $_.BackupId -eq $BackupJob.Id } | Sort-Object -Property VMName, CreationTimeUt, Type) {
+                    if ($BkJobRestorePoints = $BackupJobRestorePoints["$($BackupJob.Id)"] | Sort-Object -Property VMName, CreationTimeUt, Type) {
                         Section -ExcludeFromTOC -Style NOTOCHeading4 $BackupJob.Name {
                             $RestorePointInfo = @()
-                            foreach ($RestorePoint in $BackupJobRestorePoints) {
+                            foreach ($RestorePoint in $BkJobRestorePoints) {
                                 try {
                                     $DedupRatio = $RestorePoint.GetStorage().stats.DedupRatio
                                     $CompressRatio = $RestorePoint.GetStorage().stats.CompressRatio

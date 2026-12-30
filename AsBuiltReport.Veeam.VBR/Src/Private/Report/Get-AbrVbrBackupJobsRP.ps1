@@ -32,7 +32,7 @@ function Get-AbrVbrBackupJobsRP {
                     Paragraph $LocalizedData.Paragraph
                     BlankLine
                     foreach ($BackupJob in $BackupJobs) {
-                        if ($BkJobRestorePoints = $BackupJobRestorePoints | Where-Object { $_.BackupId -eq $BackupJob.Id } | Sort-Object -Property VMName, CreationTimeUt, Type) {
+                        if ($BkJobRestorePoints = $BackupJobRestorePoints["$($BackupJob.Id)"] | Sort-Object -Property VMName, CreationTimeUt, Type) {
                             Section -ExcludeFromTOC -Style NOTOCHeading4 $BackupJob.Name {
                                 $RestorePointInfo = @()
                                 foreach ($RestorePoint in $BkJobRestorePoints) {

@@ -22,7 +22,7 @@ function Get-AbrBackupvSphereStandAloneInfo {
     process {
         Write-PScriboMessage "Collecting vSphere HyperVisor information from $($VBRBackupServer)."
         try {
-            $ViObjs = $VbrManagedServer | Where-Object { $_.Type -eq 'ESXi' -and $_.Parentid -eq '00000000-0000-0000-0000-000000000000' }
+            $ViObjs = $VbrManagedServers | Where-Object { $_.Type -eq 'ESXi' -and $_.Parentid -eq '00000000-0000-0000-0000-000000000000' }
             $ViObjsInfo = @()
             if ($ViObjs) {
                 foreach ($ViObj in $ViObjs) {

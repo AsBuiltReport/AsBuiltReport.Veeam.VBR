@@ -66,7 +66,7 @@ function Get-AbrVbrRepljobHyperV {
                                 Section -Style NOTOCHeading4 -ExcludeFromTOC $LocalizedData.SectionCommonInfo {
                                     $OutObj = @()
                                     try {
-                                        $CommonInfos = ($Bkjobs | Where-Object { $_.TypeToString -eq 'Hyper-V Replication' }).Info
+                                        $CommonInfos = $Bkjob.Info
                                         foreach ($CommonInfo in $CommonInfos) {
                                             try {
 
@@ -250,7 +250,7 @@ function Get-AbrVbrRepljobHyperV {
                                                     $LocalizedData.Location = $OBJ.Location
                                                     $LocalizedData.DiskFilterMode = $OBJ.DiskFilterInfo.Mode
                                                 }
-                                                $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
+                                                $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                             }
 
                                             $TableParams = @{

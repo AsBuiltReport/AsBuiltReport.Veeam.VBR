@@ -78,7 +78,7 @@ function Get-AbrVbrReplReplica {
                                             $LocalizedData.JobName = $Replica.JobName
                                             $LocalizedData.State = $VM.State
                                             $LocalizedData.Type = $Replica.TypeToString
-                                            $LocalizedData.RestorePoints = ($BackupJobRestorePoints | Where-Object { $_.VmName -eq $VM.VmName }).count
+                                            $LocalizedData.RestorePoints = @(Get-VBRRestorePoint -Backup $Replica | Where-Object { $_.VmName -eq $VM.VmName }).Count
                                             $LocalizedData.CreationTime = $Replica.CreationTime
 
                                         }

@@ -26,14 +26,13 @@ function Get-AbrVbrBackupsRPSummary {
 
     process {
         try {
-            $BackupJobsFilter = $BackupJobs
-            $BackupJobsFilter += $TapeBackupJobs
+            $BackupJobsFilter = @($BackupJobs) + @($TapeBackupJobs) | Where-Object { $_ }
 
             if ($BackupJobsFilter) {
                 Write-PScriboMessage $LocalizedData.Collecting
                 $RestorePointInfo = @()
                 foreach ($BackupJob in $BackupJobsFilter) {
-                    if ($BkJobRestorePoints = $BackupJobRestorePoints | Where-Object { $_.BackupId -eq $BackupJob.Id }) {
+                    if ($BkJobRestorePoints = $BackupJobRestorePoints["$($BackupJob.Id)"]) {
                         try {
                             if ($FullRP = $BkJobRestorePoints | Where-Object { $_.Type -eq 'Full' -and -not $_.IsCorrupted -and $_.CompletionTimeUtc -gt $_.CreationTimeUTC }) {
                                 try {
@@ -82,7 +81,9 @@ function Get-AbrVbrBackupsRPSummary {
                 if ($Report.ShowTableCaptions) {
                     $TableParams['Caption'] = "- $($TableParams.Name)"
                 }
-                $RestorePointInfo | Sort-Object -Property $LocalizedData.JobName | Table @TableParams
+                if ($RestorePointInfo) {
+                    $RestorePointInfo | Sort-Object -Property $LocalizedData.JobName | Table @TableParams
+                }
 
             }
         } catch {

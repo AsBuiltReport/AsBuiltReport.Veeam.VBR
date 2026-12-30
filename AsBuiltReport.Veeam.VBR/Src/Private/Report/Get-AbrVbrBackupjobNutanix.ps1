@@ -52,7 +52,7 @@ function Get-AbrVbrBackupjobNutanix {
                             }
                             $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                         } catch {
-                            Write-PScriboMessage -IsWarning "Nutanix Backup Jobs $($NtxBkjob.Name) Section: $($_.Exception.Message)"
+                            Write-PScriboMessage -IsWarning "Nutanix Backup Jobs $($Bkjob.Name) Section: $($_.Exception.Message)"
                         }
                     }
 

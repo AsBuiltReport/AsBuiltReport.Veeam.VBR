@@ -27,7 +27,7 @@ function Get-AbrSANInfo {
     try {
         Write-PScriboMessage "Collecting Storage Infrastructure information from $($VBRBackupServer)."
         $SANHost = @(
-            $NetAppHosts | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Netapp' } }
+            $OntapHosts | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Netapp' } }
             $IsilonHosts | Select-Object -Property Name, @{ Name = 'Type'; Expression = { 'Dell' } }
         )
 

@@ -122,7 +122,7 @@ function Get-AbrVbrBackupRepository {
                                                 $OutObj = @()
 
                                                 $inObj = [ordered] @{
-                                                    $LocalizedData.ExtentOfScaleOut = (($ScaleOuts | Where-Object { ($Extents | Where-Object { $_.name -eq $BackupRepo.Name }).ParentId -eq $_.Id }).Name)
+                                                    $LocalizedData.ExtentOfScaleOut = (($ScaleOuts | Where-Object { ($BkRepositoriesExtents | Where-Object { $_.name -eq $BackupRepo.Name }).ParentId -eq $_.Id }).Name)
                                                     $LocalizedData.BackupProxy = switch ([string]::IsNullOrEmpty(($BackupRepo.Host).Name)) {
                                                         $true { $LocalizedData.Dash }
                                                         $false { ($BackupRepo.Host).Name }

@@ -67,7 +67,7 @@ function Get-AbrVbrRepljobVMware {
                                 Section -Style NOTOCHeading5 -ExcludeFromTOC $LocalizedData.SectionCommonInfo {
                                     $OutObj = @()
                                     try {
-                                        $CommonInfos = ($Bkjobs | Where-Object { $_.TypeToString -eq 'VMware Replication' }).Info
+                                        $CommonInfos = $Bkjob.Info
                                         foreach ($CommonInfo in $CommonInfos) {
                                             try {
 
@@ -106,7 +106,7 @@ function Get-AbrVbrRepljobVMware {
                                             try {
 
                                                 if (!$Destination.ClusterName) {
-                                                    $HostorCluster = (Find-VBRHvEntity -Name $FailOverPlansVM | Where-Object { $_.Reference -eq $Destination.HostReference }).Name
+                                                    $HostorCluster = $Bkjob.GetTargetHost().Name
                                                 } else { $HostorCluster = $Destination.ClusterName }
                                                 $inObj = [ordered]  @{
                                                     ($LocalizedData.hostOrCluster) = switch ($HostorCluster) {
@@ -252,7 +252,7 @@ function Get-AbrVbrRepljobVMware {
                                                     ($LocalizedData.approxSize) = $OBJ.ApproxSizeString
                                                     ($LocalizedData.diskFilterMode) = $OBJ.DiskFilterInfo.Mode
                                                 }
-                                                $OutObj = [pscustomobject](ConvertTo-HashToYN $inObj)
+                                                $OutObj += [pscustomobject](ConvertTo-HashToYN $inObj)
                                             }
 
                                             $TableParams = @{

@@ -241,8 +241,16 @@ function Get-AbrVbrCacheObject {
         # Query restore points per known backup. Calling Get-VBRRestorePoint without -Backup also
         # contacts connected Cloud Connect service providers and can block for a long time when a
         # provider rejects the connection (#294).
-        if ($script:BackupJobs) {
-            $script:BackupJobRestorePoints = Get-VBRRestorePoint -Backup $script:BackupJobs
+        # Backups are queried one by one because Get-VBRRestorePoint fails for backups created by
+        # enterprise application plug-ins and for encrypted backups. The result is stored per backup
+        # because the BackupId of a restore point in a per-machine chain is the Id of the child backup.
+        $script:BackupJobRestorePoints = @{}
+        foreach ($Backup in @($script:BackupJobs) + @($script:TapeBackupJobs) | Where-Object { $_ }) {
+            try {
+                $script:BackupJobRestorePoints["$($Backup.Id)"] = @(Get-VBRRestorePoint -Backup $Backup -ErrorAction Stop)
+            } catch {
+                Write-PScriboMessage "Get-VBRRestorePoint: skipping backup $($Backup.Name): $($_.Exception.Message)"
+            }
         }
     } catch {
         Write-PScriboMessage -IsWarning "Get-VBRRestorePoint Global Cmdlet: $($_.Exception.Message)"
@@ -275,7 +283,9 @@ function Get-AbrVbrCacheObject {
 
     try {
         Write-PScriboMessage 'Calling Get-VBRRepositoryExtent Global Cmdlet'
-        $script:BkRepositoriesExtents = Get-VBRRepositoryExtent -Repository $BkRepositoriesScaleOuts | Sort-Object -Property Name
+        $script:BkRepositoriesExtents = if ($BkRepositoriesScaleOuts) {
+            Get-VBRRepositoryExtent -Repository $BkRepositoriesScaleOuts | Sort-Object -Property Name
+        }
     } catch {
         Write-PScriboMessage -IsWarning "Get-VBRRepositoryExtent Global Cmdlet: $($_.Exception.Message)"
     }

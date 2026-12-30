@@ -71,7 +71,7 @@ function Get-AbrVbrBackupProxy {
                                 }
                                 if ($InfoLevel.Infrastructure.Proxy -ge 2) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $ViBackupProxies) {
                                         $inObj = [ordered] @{
                                             $LocalizedData.Name = $BackupProxy.Name
                                             $LocalizedData.HostName = $BackupProxy.Host.Name
@@ -523,7 +523,7 @@ function Get-AbrVbrBackupProxy {
                                 }
                                 if ($InfoLevel.Infrastructure.Proxy -ge 2) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
-                                    foreach ($BackupProxy in $BackupProxies) {
+                                    foreach ($BackupProxy in $HvBackupProxies) {
                                         try {
 
                                             $inObj = [ordered] @{
@@ -941,7 +941,7 @@ function Get-AbrVbrBackupProxy {
                         if ($NasBackupProxies) {
                             Section -Style Heading4 $LocalizedData.NASHeading {
                                 $OutObj = @()
-                                if ($InfoLevel.Infrastructure.Proxy -eq 1) {
+                                if ($InfoLevel.Infrastructure.Proxy -ge 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
                                     foreach ($BackupProxy in $NasBackupProxies) {
@@ -990,7 +990,7 @@ function Get-AbrVbrBackupProxy {
                         if ($CDPBackupProxies) {
                             Section -Style Heading4 $LocalizedData.CDPHeading {
                                 $OutObj = @()
-                                if ($InfoLevel.Infrastructure.Proxy -eq 1) {
+                                if ($InfoLevel.Infrastructure.Proxy -ge 1) {
                                     Write-PScriboMessage "Backup Proxy InfoLevel set at $($InfoLevel.Infrastructure.Proxy)."
                                     Write-PScriboMessage 'Collecting Summary Information.'
                                     foreach ($BackupProxy in $CDPBackupProxies) {

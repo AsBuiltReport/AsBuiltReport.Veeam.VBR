@@ -29,8 +29,7 @@ function Get-AbrRepositoryInfo {
         $Repositories = $BkRepositories | Where-Object { $_.Type -notin @('SanSnapshotOnly', 'AmazonS3Compatible', 'WasabiS3', 'SmartObjectS3') } | Sort-Object -Property Name
 
         if ($BkRepositoriesScaleOuts) {
-            $Extents = $BkRepositoriesExtents | Where-Object { $_.Repository -in $BkRepositoriesScaleOuts } | Sort-Object -Property Name
-            $Repositories += $Extents.Repository
+            $Repositories = @($Repositories) + @($BkRepositoriesExtents.Repository) | Where-Object { $_ }
         }
 
         if ($Repositories) {
@@ -44,7 +43,7 @@ function Get-AbrRepositoryInfo {
                     'Used Space' = (ConvertTo-FileSizeString -Size $_.GetContainer().CachedFreeSpace.InBytesAsUInt64)
                 }
 
-                $BackupType = if (($Role -ne 'Dedup Appliances') -and ($Role -ne 'SAN') -and ($_.Host.Name -in $ViBackupProxy.Host.Name -or $_.Host.Name -in $HvBackupProxy.Host.Name)) {
+                $BackupType = if (($Role -ne 'Dedup Appliances') -and ($Role -ne 'SAN') -and ($_.Host.Name -in $ViBackupProxies.Host.Name -or $_.Host.Name -in $HvBackupProxies.Host.Name)) {
                     'Proxy'
                 } else { $_.Type }
 

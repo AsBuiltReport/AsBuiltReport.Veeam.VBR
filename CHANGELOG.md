@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### :toolbox: Added
 
 - Add Bluesky post step to release workflow for new releases notification
+- Add support for Veeam Backup & Replication v13.2
 
 ### :arrows_clockwise: Changed
 
@@ -34,6 +35,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `Get-VBRRestorePoint` is now called per backup (`-Backup`), which avoids querying service providers
   - `Get-VBRReplica`, `Get-VBRFailoverPlan`, `Get-VBRCloudProvider`, `Get-VBRDefaultGatewayConfiguration` and `Get-VBRCloudSubUser` run with a timeout (new option `CloudConnectTimeout`, default 60 seconds)
 - Correct the Schedule section when reports are generated with `Start-AsBuiltReportVBR`
+- Fix the Backup Restore Points section
+  - Restore points of all backups were missing when one backup was created by an enterprise application plug-in or is encrypted
+  - Restore points of backups with per-machine backup chains were missing
+- Count only the restore points of the replica in the Replicas section, not the backups of the same VM
+- Fix report sections and diagrams that stayed empty because they referenced variables removed with the cached cmdlets
+  - Backup proxy (VMware and Hyper-V), Scale-Out Backup Repository, Object Storage Repository and Cloud Connect replica resources configuration (InfoLevel 2 and higher)
+  - Scale-Out Backup Repository name of extents in the Backup Repository configuration
+  - Diagrams: vCenter Servers, standalone ESXi hosts, tape libraries, NetApp hosts, repository extents and proxy icons
+- Show NAS and CDP backup proxies with InfoLevel 2 and higher
+- Fix the missing Destination table of VMware replication jobs that target a single host
+- List all virtual machines of VMware and Hyper-V replication jobs instead of only the last one
+- Show the common information of the respective job in the VMware and Hyper-V replication jobs sections
+- Avoid a `Get-VBRRepositoryExtent` warning when no Scale-Out Backup Repository is configured
 
 ## [1.0.9] - 2026-12-04
 
