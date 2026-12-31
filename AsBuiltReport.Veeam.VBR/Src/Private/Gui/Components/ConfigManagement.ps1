@@ -416,7 +416,7 @@ using namespace GliderUI.Avalonia.Media
                 }
                 Jobs = [ordered]@{
                     Agent = $LvlJobs; Backup = $LvlJobs; BackupCopy = $LvlJobs
-                    CDP = $LvlJobs; EntraID = $LvlJobs; FileShare = $LvlJobs; Nutanix = $LvlJobs
+                    CDP = $LvlJobs; EntraID = $LvlJobs; FileShare = $LvlJobs; Nutanix = $LvlJobs; Plugin = $LvlJobs
                     Surebackup = $LvlJobs; Replication = $LvlReplication; Restores = 0; Tape = $LvlTape
                 }
             }

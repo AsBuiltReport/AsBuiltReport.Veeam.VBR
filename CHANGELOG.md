@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Add Bluesky post step to release workflow for new releases notification
 - Add support for Veeam Backup & Replication v13.2
+- Resolve [#267](https://github.com/AsBuiltReport/AsBuiltReport.Veeam.VBR/issues/267): add an Enterprise Plug-in Jobs section (new InfoLevel `Jobs.Plugin`)
+  - Application backup policies, standalone plug-in jobs and plug-in backup copy jobs
+  - InfoLevel 2 adds backup objects, backup options, GFS and schedule of each policy
 
 ### :arrows_clockwise: Changed
 

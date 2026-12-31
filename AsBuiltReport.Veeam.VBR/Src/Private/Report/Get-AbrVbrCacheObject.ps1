@@ -184,19 +184,19 @@ function Get-AbrVbrCacheObject {
         Write-PScriboMessage -IsWarning "Get-VBRSureBackupJob Global Cmdlet: $($_.Exception.Message)"
     }
 
-    # try {
-    #     Write-PScriboMessage 'Calling Get-VBRHvVirtualLabConfiguration Global Cmdlet'
-    #     $script:SBkHvVLC = Get-VBRHvVirtualLabConfiguration
-    # } catch {
-    #     Write-PScriboMessage -IsWarning "SureBackup Hyper-V Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
-    # }
+    try {
+        Write-PScriboMessage 'Calling Get-VBRHvVirtualLabConfiguration Global Cmdlet'
+        $script:SBkHvVLC = Get-VBRHvVirtualLabConfiguration
+    } catch {
+        Write-PScriboMessage -IsWarning "SureBackup Hyper-V Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
+    }
 
-    # try {
-    #     Write-PScriboMessage 'Calling Get-VBRViVirtualLabConfiguration Global Cmdlet'
-    #     $script:SBkViVLC = Get-VBRViVirtualLabConfiguration
-    # } catch {
-    #     Write-PScriboMessage -IsWarning "SureBackup vSphere Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
-    # }
+    try {
+        Write-PScriboMessage 'Calling Get-VBRViVirtualLabConfiguration Global Cmdlet'
+        $script:SBkViVLC = Get-VBRViVirtualLabConfiguration
+    } catch {
+        Write-PScriboMessage -IsWarning "SureBackup vSphere Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
+    }
 
     try {
         Write-PScriboMessage 'Calling Get-VBRBackup Global Cmdlet'
@@ -263,6 +263,47 @@ function Get-AbrVbrCacheObject {
         $script:EntraIDTenantBkjobs = Get-VBREntraIDTenantBackupJob | Sort-Object -Property 'Name'
     } catch {
         Write-PScriboMessage -IsWarning "Get-VBREntraIDTenantBackupJob Global Cmdlet: $($_.Exception.Message)"
+    }
+
+    $script:ApplicationBkjobs = $null
+    $script:ApplicationBkjobSessions = @{}
+    if ($InfoLevel.Jobs.Plugin -ge 1 -and (Get-Command 'Get-VBRApplicationBackupJob' -ErrorAction SilentlyContinue)) {
+        try {
+            Write-PScriboMessage 'Calling Get-VBRApplicationBackupJob Global Cmdlet'
+            $script:ApplicationBkjobs = Get-VBRApplicationBackupJob | Sort-Object -Property Name
+            # Keep only the latest session of each application backup policy
+            foreach ($ApplicationBkjob in $script:ApplicationBkjobs) {
+                $script:ApplicationBkjobSessions["$($ApplicationBkjob.Id)"] = Get-VBRApplicationBackupJobSession -Name $ApplicationBkjob.Name | Where-Object { $_.JobId -eq $ApplicationBkjob.Id } | Sort-Object -Property CreationTime -Descending | Select-Object -First 1
+            }
+        } catch {
+            Write-PScriboMessage -IsWarning "Get-VBRApplicationBackupJob Global Cmdlet: $($_.Exception.Message)"
+        }
+    }
+
+    $script:AllPluginBkjobs = $null
+    $script:PluginBkjobs = $null
+    $script:ApplicationBkjobEnabled = @{}
+    if ($InfoLevel.Jobs.Plugin -ge 1 -and (Get-Command 'Get-VBRPluginJob' -ErrorAction SilentlyContinue)) {
+        try {
+            Write-PScriboMessage 'Calling Get-VBRPluginJob Global Cmdlet'
+            $script:AllPluginBkjobs = Get-VBRPluginJob | Sort-Object -Property Name
+            # Application backup policies are also returned as one plug-in job per computer ("<policy>\<computer> ..."), skip those
+            $script:PluginBkjobs = $script:AllPluginBkjobs | Where-Object {
+                $PluginBkjob = $_
+                $PluginBkjob.Type -eq 'BackupCopy' -or $PluginBkjob.IsStandalone -or -not ($script:ApplicationBkjobs | Where-Object { $PluginBkjob.Name.StartsWith("$($_.Name)\") })
+            }
+        } catch {
+            Write-PScriboMessage -IsWarning "Get-VBRPluginJob Global Cmdlet: $($_.Exception.Message)"
+        }
+    }
+
+    # Only MongoDB policies return their own state. All other policies are enabled when one of their plug-in jobs is enabled.
+    foreach ($ApplicationBkjob in $script:ApplicationBkjobs) {
+        $script:ApplicationBkjobEnabled["$($ApplicationBkjob.Id)"] = if ($null -ne $ApplicationBkjob.JobEnabled) {
+            [bool]$ApplicationBkjob.JobEnabled
+        } elseif ($PolicyPluginBkjobs = $script:AllPluginBkjobs | Where-Object { $_.Name.StartsWith("$($ApplicationBkjob.Name)\") }) {
+            $PolicyPluginBkjobs.IsEnabled -contains $true
+        }
     }
     #endregion
 
