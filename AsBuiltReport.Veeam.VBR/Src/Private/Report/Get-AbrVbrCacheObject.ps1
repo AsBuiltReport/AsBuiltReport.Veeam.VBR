@@ -184,19 +184,19 @@ function Get-AbrVbrCacheObject {
         Write-PScriboMessage -IsWarning "Get-VBRSureBackupJob Global Cmdlet: $($_.Exception.Message)"
     }
 
-    # try {
-    #     Write-PScriboMessage 'Calling Get-VBRHvVirtualLabConfiguration Global Cmdlet'
-    #     $script:SBkHvVLC = Get-VBRHvVirtualLabConfiguration
-    # } catch {
-    #     Write-PScriboMessage -IsWarning "SureBackup Hyper-V Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
-    # }
+    try {
+        Write-PScriboMessage 'Calling Get-VBRHvVirtualLabConfiguration Global Cmdlet'
+        $script:SBkHvVLC = Get-VBRHvVirtualLabConfiguration
+    } catch {
+        Write-PScriboMessage -IsWarning "SureBackup Hyper-V Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
+    }
 
-    # try {
-    #     Write-PScriboMessage 'Calling Get-VBRViVirtualLabConfiguration Global Cmdlet'
-    #     $script:SBkViVLC = Get-VBRViVirtualLabConfiguration
-    # } catch {
-    #     Write-PScriboMessage -IsWarning "SureBackup vSphere Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
-    # }
+    try {
+        Write-PScriboMessage 'Calling Get-VBRViVirtualLabConfiguration Global Cmdlet'
+        $script:SBkViVLC = Get-VBRViVirtualLabConfiguration
+    } catch {
+        Write-PScriboMessage -IsWarning "SureBackup vSphere Virtual Lab Configuration Global Cmdlet: $($_.Exception.Message)"
+    }
 
     try {
         Write-PScriboMessage 'Calling Get-VBRBackup Global Cmdlet'
